@@ -4,11 +4,13 @@ extends Node3D
 ## liquids, particles, light shafts, point lights, graph overlay, and the
 ## stage-by-stage build reveal. Port of buildScene() and friends.
 
-## Light-energy scale factors. The original's physically based three.js values
-## don't map 1:1 onto Godot's units; tweak these to taste.
-const OMNI_K := 2.4
-const DIR_K := 1.35
-const AMBIENT_K := 1.7
+## Light-energy scale factors. three.js r155+ is physically based (the original
+## scales its authored intensities by 4*PI and divides diffuse by PI), so its
+## effective direct/ambient gain is about 4x the authored theme values. Godot
+## applies energy without that 1/PI, hence these factors. Tweak to taste.
+const OMNI_K := 4.0
+const DIR_K := 4.0
+const AMBIENT_K := 4.0
 
 const D_STEP := 0.016
 const TINT := DungeonThemes.TINT
@@ -172,7 +174,7 @@ func apply_theme_env(TH: Dictionary) -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	var sky := DungeonThemes.srgb(TH.hemi[0])
 	var ground := DungeonThemes.srgb(TH.hemi[1])
-	env.ambient_light_color = sky.lerp(ground, 0.35)
+	env.ambient_light_color = sky.lerp(ground, 0.2)  # mostly up-facing surfaces: lean to sky
 	env.ambient_light_energy = TH.hemi[2] * AMBIENT_K
 	sun.light_color = DungeonThemes.srgb(TH.dir[0])
 	sun.light_energy = TH.dir[1] * DIR_K
@@ -545,7 +547,7 @@ func _add_light(pos: Vector3, col: int, intensity: float, dist: float, ph: float
 	var L := OmniLight3D.new()
 	L.light_color = DungeonThemes.srgb(col)
 	L.omni_range = dist
-	L.omni_attenuation = 1.0
+	L.omni_attenuation = 2.0  # inverse-square, like three.js decay = 2
 	L.shadow_enabled = false
 	L.position = pos
 	L.set_meta("base", intensity)
@@ -698,8 +700,8 @@ func _build_particles(d: Dictionary, TH: Dictionary, cell_rng: DungeonRng, wx: C
 	elif kind == 0:
 		for s in shaft_at:
 			for k in 10:
-				var ox := cell_rng.f(-0.8, 0.8) * s[2]
-				var oz := cell_rng.f(-0.8, 0.8) * s[2]
+				var ox: float = cell_rng.f(-0.8, 0.8) * s[2]
+				var oz: float = cell_rng.f(-0.8, 0.8) * s[2]
 				pts.append(Vector3(s[0] + ox, cell_rng.f(0.3, 2.4), s[1] + oz))
 		for t in d.torches:
 			pts.append(Vector3(wx.call(t.x) + t.dx * 0.7, cell_rng.f(1.2, 1.9), wz.call(t.y) + t.dy * 0.7))

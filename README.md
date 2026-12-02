@@ -11,6 +11,10 @@ stage draws from a single `mulberry32` stream, so a seed always rebuilds the sam
 The generator matches the JavaScript original exactly: the same seed and settings give the same tile
 grid, rooms, props and name in both versions. `tests/parity_test.gd` checks this.
 
+![Dungeon Forge in Godot: seed 1337, Ancient theme](docs/preview.jpg)
+
+*Seed 1337, Ancient theme, captured with Godot 4.8-rc1's Compatibility renderer on a software GPU.*
+
 ## Running it
 
 1. Open Godot 4.8 and **Import** this folder (`project.godot`).
@@ -75,22 +79,25 @@ shaders/                liquid, particles (GL points), glow, additive decals, po
 tests/                  parity test and its fixtures (generated from the JS original)
 ```
 
-## Checking the generator against the original
+## Tests
 
 ```bash
 godot --headless --import                          # first run only: builds the class cache
-godot --headless -s res://tests/parity_test.gd
+godot --headless -s res://tests/parity_test.gd     # generator vs the JavaScript original
+godot --headless -s res://tests/smoke_test.gd      # forges every theme, flips every toggle and hotkey
 ```
 
-This runs 76 cases (9 seeds × 4 room/loop/decor settings, plus every theme on two seeds) and
-compares them with output recorded from the original JavaScript. It exits non-zero on any mismatch.
+The parity test runs 76 cases: 9 seeds × 4 room/loop/decor settings, plus every theme on two seeds.
+It compares them with output recorded from the original JavaScript and exits non-zero on any
+mismatch. With Godot 4.8-rc1, all 76 cases match and the smoke test runs without script errors.
 
 ## Differences from the three.js version
 
 The generator is a 1:1 port. The rendering is as close as Godot allows, with these changes:
 
 - **Lighting.** three.js uses a physically based light model with its own intensity units. Godot's
-  units are different, so light strength is approximated. Tune `OMNI_K`, `DIR_K` and `AMBIENT_K` at
+  units are different, so light strength is converted: Godot doesn't divide diffuse light by π,
+  so the gains are about 4× the authored theme values. Tune `OMNI_K`, `DIR_K` and `AMBIENT_K` at
   the top of `scripts/dungeon_view.gd`. The hemisphere light is approximated with a flat ambient
   colour that blends the sky and ground colours.
 - **Post FX.** Bloom uses the Environment's glow instead of the hand-written bright-pass and blur.

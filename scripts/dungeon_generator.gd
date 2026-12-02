@@ -70,8 +70,23 @@ static func _shuffle(rng: DungeonRng, arr: Array) -> void:
 		arr[j] = t
 
 
+## Distance with V8's exact Math.hypot algorithm (scale by max, Kahan sum, sqrt * max).
+## Plain sqrt(dx*dx + dy*dy) can differ in the last bit, which flips MST tie-breaks.
 static func _hypot(ax: float, ay: float, bx: float, by: float) -> float:
-	return sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by))
+	var x := absf(ax - bx)
+	var y := absf(ay - by)
+	var mx := maxf(x, y)
+	if mx == 0.0:
+		return 0.0
+	var sum := 0.0
+	var comp := 0.0
+	for v in [x, y]:
+		var n: float = v / mx
+		var summand := n * n - comp
+		var prelim := sum + summand
+		comp = (prelim - sum) - summand
+		sum = prelim
+	return sqrt(sum) * mx
 
 
 static func _try_generate(seed: int, params: Dictionary) -> Dictionary:
@@ -624,15 +639,15 @@ static func _try_generate(seed: int, params: Dictionary) -> Dictionary:
 					x += 1
 				y += 1
 		if r.grave:
-			var y := ceili(r.cy - r.h / 2.0) + 2
-			while y <= r.cy + r.h / 2.0 - 2:
-				var x := ceili(r.cx - r.w / 2.0) + 2
-				while x <= r.cx + r.w / 2.0 - 2:
-					if not (absi(x - r.cx) <= 1 and absi(y - r.cy) <= 1):
-						if _all_floor_3x3(grid, W, H, x, y) and occ[y * W + x] == 0 and not _near(doorway, W, H, x, y, 2) and rng.chance(0.8):
-							_put(props, occ, W, "grave", x, y, rng.f(-0.3, 0.3), rng.f(0.85, 1.15), r.id)
-					x += 2
-				y += 2
+			var gy := ceili(r.cy - r.h / 2.0) + 2
+			while gy <= r.cy + r.h / 2.0 - 2:
+				var gx := ceili(r.cx - r.w / 2.0) + 2
+				while gx <= r.cx + r.w / 2.0 - 2:
+					if not (absi(gx - r.cx) <= 1 and absi(gy - r.cy) <= 1):
+						if _all_floor_3x3(grid, W, H, gx, gy) and occ[gy * W + gx] == 0 and not _near(doorway, W, H, gx, gy, 2) and rng.chance(0.8):
+							_put(props, occ, W, "grave", gx, gy, rng.f(-0.3, 0.3), rng.f(0.85, 1.15), r.id)
+					gx += 2
+				gy += 2
 			if mini(r.w, r.h) >= 10 and grid[cix] == FLOOR and occ[cix] == 0:
 				_put(props, occ, W, "sarco", r.cx, r.cy, 0.0 if rng.chance(0.5) else PI / 2.0, 1.0, r.id)
 			for _cd in 4:
