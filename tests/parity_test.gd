@@ -7,13 +7,19 @@ extends SceneTree
 ## GDScript port on the same inputs and compares the results field by field,
 ## including an FNV-1a hash of the whole tile grid.
 ##
+## One deliberate difference: doorway arches. The port fixes the original's arch
+## placement (frames turned along corridors or standing in open floor), so
+## "arches" and "archHash" in the fixture come from tests/tools/fixed_arches.mjs,
+## which applies the fixed algorithm to the JS generator's own output.
+## "archesOriginal" keeps the unmodified JS count for reference.
+##
 ## Run from the project folder:
 ##   godot --headless --import                       # first time: builds the class cache
 ##   godot --headless -s res://tests/parity_test.gd
 
 const FIELDS := ["valid", "finalSeed", "name", "W", "H", "entrance", "boss", "maxDepth", "edges", "loops",
 	"critLen", "floorTiles", "attempts", "gridHash", "props", "spawns", "torches", "pools", "lakeCells",
-	"arches", "maxBfs", "roomTypes", "propKinds"]
+	"arches", "archHash", "maxBfs", "roomTypes", "propKinds"]
 
 
 func _init() -> void:
@@ -51,6 +57,15 @@ static func fnv(arr: PackedByteArray) -> int:
 	return h
 
 
+## Mirrors archHash() in tests/tools/fixed_arches.mjs.
+static func arch_hash(arches: Array) -> int:
+	var h := 0
+	for a in arches:
+		var v: int = ((int(a.x * 2) * 512 + int(a.y * 2)) * 2 + int(a.px)) * 4 + int(a.len)
+		h = (h * 31 + v) % 4294967296
+	return h
+
+
 static func summarize(d: Dictionary) -> Dictionary:
 	var kinds := {}
 	for p in d.props:
@@ -64,7 +79,7 @@ static func summarize(d: Dictionary) -> Dictionary:
 		"edges": d.stats.edges, "loops": d.stats.loops, "critLen": d.stats.crit_len,
 		"floorTiles": d.stats.floor_tiles, "attempts": d.stats.attempts, "gridHash": fnv(d.grid),
 		"props": d.props.size(), "propKinds": kinds, "spawns": d.spawns.size(), "torches": d.torches.size(),
-		"pools": d.pools.size(), "lakeCells": d.lake_cells.size(), "arches": d.arches.size(),
+		"pools": d.pools.size(), "lakeCells": d.lake_cells.size(), "arches": d.arches.size(), "archHash": arch_hash(d.arches),
 		"maxBfs": d.max_bfs, "roomTypes": types,
 	}
 
