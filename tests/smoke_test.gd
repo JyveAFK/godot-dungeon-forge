@@ -89,6 +89,62 @@ func _run() -> void:
 	_check(v.batches.torchArm.mm == null, "default parts apply to every theme")
 	main.default_parts = null
 	main.molten_parts = null
+
+	# camera: BlenderCam drives the Camera node
+	var cam: BlenderCam = main.cam
+	_check(cam.projection == Camera3D.PROJECTION_ORTHOGONAL, "camera starts orthographic")
+	var d0 := cam.orbit_distance
+	cam._unhandled_input(_mouse(MOUSE_BUTTON_WHEEL_UP, true))
+	_check(cam.orbit_distance < d0, "wheel zooms in")
+	_check(is_equal_approx(cam.size, 2.0 * cam.orbit_distance * tan(deg_to_rad(cam.fov) * 0.5)), "ortho size follows zoom")
+	var pos0 := cam.global_position
+	cam._unhandled_input(_mouse(MOUSE_BUTTON_MIDDLE, true))
+	cam._unhandled_input(_motion(Vector2(40, 10)))
+	cam._unhandled_input(_mouse(MOUSE_BUTTON_MIDDLE, false))
+	_check(cam.global_position.distance_to(pos0) > 1.0 and not cam.is_navigating(), "middle drag orbits")
+	var pivot0: Vector3 = cam._pivot
+	var shift_mmb := _mouse(MOUSE_BUTTON_MIDDLE, true)
+	shift_mmb.shift_pressed = true
+	cam._unhandled_input(shift_mmb)
+	cam._unhandled_input(_motion(Vector2(30, 0)))
+	cam._unhandled_input(_mouse(MOUSE_BUTTON_MIDDLE, false))
+	_check(cam._pivot.distance_to(pivot0) > 0.5, "shift + middle drag pans")
+	var alt_lmb := _mouse(MOUSE_BUTTON_LEFT, true)
+	alt_lmb.alt_pressed = true
+	cam._unhandled_input(alt_lmb)
+	_check(cam._is_orbiting, "alt + left mouse orbits")
+	cam._unhandled_input(_mouse(MOUSE_BUTTON_LEFT, false))
+	_check(not cam.is_navigating(), "left release ends emulated orbit")
+	cam._unhandled_input(_mouse(MOUSE_BUTTON_RIGHT, true))
+	_check(cam.projection == Camera3D.PROJECTION_PERSPECTIVE and cam._is_flying, "right mouse flies in perspective")
+	var speed0 := cam.fly_move_speed
+	cam._unhandled_input(_mouse(MOUSE_BUTTON_WHEEL_UP, true))
+	_check(cam.fly_move_speed > speed0, "wheel sets fly speed while flying")
+	var eye := cam.global_position
+	cam._unhandled_input(_motion(Vector2(-25, 15)))
+	_check(cam.global_position.distance_to(eye) < 0.001, "fly look turns in place")
+	await _frames(5)
+	cam._unhandled_input(_mouse(MOUSE_BUTTON_RIGHT, false))
+	var kp5 := InputEventKey.new()
+	kp5.keycode = KEY_KP_5
+	kp5.pressed = true
+	cam._unhandled_input(kp5)
+	_check(cam.projection == Camera3D.PROJECTION_ORTHOGONAL, "numpad 5 toggles projection")
+	var home := InputEventKey.new()
+	home.keycode = KEY_HOME
+	home.pressed = true
+	cam._unhandled_input(home)
+	_check(cam._pivot.is_zero_approx() and is_equal_approx(cam._yaw, BlenderCam.HOME_YAW), "home frames the dungeon")
+	cam._pivot = Vector3(5, 0, 5)
+	cam._apply()
+	main.theme_sel = "frost"
+	main.forge(false)
+	_check(cam._pivot == Vector3(5, 0, 5), "theme change keeps the view")
+	main._on_key(KEY_R)
+	_check(cam._pivot.is_zero_approx(), "new seed reframes")
+	cam.use_perspective(true)
+	await _frames(5)
+	cam.use_perspective(false)
 	print("SMOKE DONE, %d check failures" % _failures)
 	quit(1 if _failures > 0 else 0)
 
@@ -118,3 +174,17 @@ func _scene_with_mesh(mesh: Mesh, with_light: bool) -> PackedScene:
 	ps.pack(base)
 	base.free()
 	return ps
+
+
+func _mouse(button: MouseButton, pressed: bool) -> InputEventMouseButton:
+	var e := InputEventMouseButton.new()
+	e.button_index = button
+	e.pressed = pressed
+	e.factor = 1.0
+	return e
+
+
+func _motion(rel: Vector2) -> InputEventMouseMotion:
+	var e := InputEventMouseMotion.new()
+	e.relative = rel
+	return e
