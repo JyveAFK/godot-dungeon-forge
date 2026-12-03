@@ -42,5 +42,79 @@ func _run() -> void:
 	main._on_key(KEY_T)
 	main._on_key(KEY_R)
 	await _frames(10)
-	print("SMOKE DONE")
-	quit()
+
+	# theme override toggles: values set on the nodes must survive a forge
+	main.theme_overrides_environment = false
+	main.theme_overrides_sun = false
+	main.env.background_color = Color.MAGENTA
+	main.sun.light_energy = 0.123
+	main.theme_sel = "molten"
+	main.forge(false)
+	_check(main.env.background_color == Color.MAGENTA, "environment kept when override is off")
+	_check(is_equal_approx(main.sun.light_energy, 0.123), "sun kept when override is off")
+	main.theme_overrides_environment = true
+	main.theme_overrides_sun = true
+	main.forge(false)
+	_check(main.env.background_color != Color.MAGENTA, "environment set when override is on")
+
+	# custom parts: a Mesh, a merged PackedScene, and per-placement scene nodes
+	var parts := DungeonThemeParts.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(0.95, 0.1, 0.95)
+	var red := StandardMaterial3D.new()
+	red.albedo_color = Color(0.6, 0.2, 0.2)
+	box.material = red
+	parts.floor_tile = box
+	parts.pillar = _scene_with_mesh(CylinderMesh.new(), false)
+	main.molten_parts = parts
+	var defaults := DungeonThemeParts.new()
+	defaults.scene_mode = DungeonThemeParts.SceneMode.INSTANCE_NODES
+	defaults.torch = _scene_with_mesh(SphereMesh.new(), true)
+	main.default_parts = defaults
+	main.forge(true)
+	await _frames(40)
+	main._on_key(KEY_SPACE)
+	main._on_key(KEY_H)
+	await _frames(3)
+	var v: DungeonView = main.view
+	_check(v.batches.floor.mm.mesh.surface_get_material(0) == red, "custom floor mesh keeps its material")
+	_check(v.batches.floor.node.material_override == null, "custom floor is not re-tinted")
+	_check(v.batches.pillar.mm.mesh.get_surface_count() == 1, "pillar scene merged into one mesh")
+	_check(v.batches.torchArm.mm == null and v.batches.torchArm.nodes.size() == v.batches.torchArm.inst.n, "torch scene instanced per placement")
+	_check(v.batches.torchArm.nodes.size() > 0 and v.batches.torchArm.nodes[0].get_child_count() == 2, "torch instance keeps its light")
+	_check(v.batches.wall.mm.mesh == v.geo.wall, "unset slot falls back to the generated mesh")
+	main.theme_sel = "ancient"
+	main.forge(false)
+	_check(v.batches.floor.mm.mesh == v.geo.floor, "theme without its own floor uses the generated one")
+	_check(v.batches.torchArm.mm == null, "default parts apply to every theme")
+	main.default_parts = null
+	main.molten_parts = null
+	print("SMOKE DONE, %d check failures" % _failures)
+	quit(1 if _failures > 0 else 0)
+
+
+var _failures := 0
+
+
+func _check(ok: bool, what: String) -> void:
+	print(("ok    " if ok else "FAIL  ") + what)
+	if not ok:
+		_failures += 1
+
+
+func _scene_with_mesh(mesh: Mesh, with_light: bool) -> PackedScene:
+	var base := Node3D.new()
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.position = Vector3(0, 0.5, 0)
+	mi.scale = Vector3(0.3, 0.5, 0.3)
+	base.add_child(mi)
+	mi.owner = base
+	if with_light:
+		var l := OmniLight3D.new()
+		base.add_child(l)
+		l.owner = base
+	var ps := PackedScene.new()
+	ps.pack(base)
+	base.free()
+	return ps

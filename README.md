@@ -40,6 +40,40 @@ The panel at the top left has the same controls as the original: seed, theme (AU
 Molten, Frost, Grim, Verdant), object layers, rooms (12 to 80), loopiness, decor density, and the
 overlay, heatmap, animation and post-FX toggles. It also shows live stats.
 
+## Theme overrides
+
+The **Main** node has a **Theme Overrides** group in the inspector:
+
+- **Theme Overrides Environment** (on by default): each theme sets the WorldEnvironment's
+  background, fog and ambient light when it forges. Turn it off to keep what you set on the
+  WorldEnvironment node.
+- **Theme Overrides Sun** (on by default): each theme sets the Sun's colour and energy. Turn it
+  off to keep the Sun node's values.
+
+## Using your own meshes and scenes
+
+Every dungeon part can be replaced, per theme. On the **Main** node, open **Custom Parts** and
+create a `DungeonThemeParts` resource in **Default Parts** (used by every theme) or in a theme's
+own slot (**Ancient Parts**, **Molten Parts**, ...). Each part slot takes a **Mesh** or a
+**PackedScene**:
+
+- Leave a slot empty to use the generated part. A theme's own resource is checked first, then
+  Default Parts, then the generated mesh.
+- **Scene Mode** chooses how PackedScenes are used. *Merge Meshes* (default) flattens every
+  MeshInstance3D in the scene into one mesh drawn with a MultiMesh, which is fast for thousands
+  of tiles but ignores scripts, lights and collision. *Instance Nodes* instances the whole scene
+  once per placement, which keeps scripts, lights, collision and animation but costs one node tree
+  per placement. Use it for torches or chests rather than floor and wall tiles.
+- **Use Theme Tint**: off (default) keeps your parts' own materials, and surfaces without a
+  material get the generated one. On draws them with the theme's material and per-tile colours.
+- The difficulty heatmap only recolours floors drawn with a MultiMesh and the theme tint.
+
+Authoring conventions (1 unit = 1 grid tile, +Y up, origin at the base): `floor_tile` has its top
+at y = 0; `wall` is a 1 × 1 × 1 block from y = 0 to 1, stretched in Y to the wall height (about 2);
+wall-mounted parts (torch, banners, icicles, roots) face +Z away from the wall; everything else
+stands on y = 0 at its tile centre. Slots are grouped as Architecture, Lighting, Props, Theme
+Props, and Rooms & Spawns. See `scripts/dungeon_theme_parts.gd` for the full list.
+
 ## Using the generator in your own game
 
 `DungeonGenerator` is pure data with no rendering, so you can use it on its own:
@@ -76,6 +110,8 @@ scripts/
                         -> semantics -> carve -> BFS validation -> decorate
   geo_kit.gd            procedural meshes (chamfered blocks, spires, chests, braziers...)
   tex_kit.gd            procedural textures (stone, cracks, rune circle, portal swirl, glow)
+  dungeon_theme_parts.gd  per-theme custom part slots (Mesh or PackedScene)
+  part_meshes.gd        merges custom scenes into meshes, fills in missing materials
   dungeon_view.gd       MultiMesh scene building, liquids, particles, lights, overlay, build reveal
   ui_panel.gd           control and telemetry panel
   main.gd               camera rig, input, wiring (uses the nodes in main.tscn)
@@ -88,7 +124,7 @@ tests/                  parity test and its fixtures (generated from the JS orig
 ```bash
 godot --headless --import                          # first run only: builds the class cache
 godot --headless -s res://tests/parity_test.gd     # generator vs the JavaScript original
-godot --headless -s res://tests/smoke_test.gd      # forges every theme, flips every toggle and hotkey
+godot --headless -s res://tests/smoke_test.gd      # every theme, toggle and hotkey, theme overrides, custom parts
 ```
 
 The parity test runs 76 cases: 9 seeds × 4 room/loop/decor settings, plus every theme on two seeds.

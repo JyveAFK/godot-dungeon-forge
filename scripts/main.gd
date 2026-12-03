@@ -2,6 +2,24 @@ extends Node3D
 ## Dungeon Forge showcase: environment, orthographic camera rig, input,
 ## panel wiring, build animation timeline and live stats.
 
+@export_group("Theme Overrides")
+## When on, each theme sets the Environment's background, fog and ambient light.
+## Turn off to keep the values set on the WorldEnvironment node.
+@export var theme_overrides_environment := true
+## When on, each theme sets the Sun's colour and energy.
+## Turn off to keep the values set on the Sun node.
+@export var theme_overrides_sun := true
+
+@export_group("Custom Parts")
+## Used for any slot a theme's own resource leaves empty (and for themes without one).
+@export var default_parts: DungeonThemeParts
+@export var ancient_parts: DungeonThemeParts
+@export var molten_parts: DungeonThemeParts
+@export var frost_parts: DungeonThemeParts
+@export var grim_parts: DungeonThemeParts
+@export var verdant_parts: DungeonThemeParts
+@export_group("")
+
 const BASE_HALF := 55.0  # half the visible height in world units at zoom 1
 const CAM_DIST := 220.0
 
@@ -88,6 +106,10 @@ func forge(animate: bool) -> void:
 		"theme_key": theme_key,
 	}
 	var d := DungeonGenerator.generate(params)
+	view.override_environment = theme_overrides_environment
+	view.override_sun = theme_overrides_sun
+	view.parts = get(theme_key + "_parts")
+	view.default_parts = default_parts
 	view.build(d)
 	view.apply_object_vis()
 

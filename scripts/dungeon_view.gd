@@ -51,12 +51,19 @@ class InstSet:
 
 ## One instanced mesh plus its reveal settings.
 class Batch:
-	var node: MultiMeshInstance3D
+	var node: Node3D  # MultiMeshInstance3D, or a container of scene instances
 	var mm: MultiMesh
 	var inst: InstSet
 	var mode: String  # "rise" grows in Y, "pop" scales in with overshoot
 	var dur: float
 	var settled := false
+	var nodes: Array[Node3D] = []  # INSTANCE_NODES mode: one scene instance per placement
+
+	func set_xform(i: int, t: Transform3D) -> void:
+		if mm:
+			mm.set_instance_transform(i, t)
+		else:
+			nodes[i].transform = t
 
 
 var geo: Dictionary
@@ -67,6 +74,14 @@ var part_mat: ShaderMaterial
 
 var env: Environment
 var sun: DirectionalLight3D
+
+## Whether forging a theme writes its fog/background/ambient into the Environment,
+## and its colour/energy into the sun. Set from the Main node's inspector.
+var override_environment := true
+var override_sun := true
+## Custom art for the current theme, then the fallback for every theme (either may be null).
+var parts: DungeonThemeParts
+var default_parts: DungeonThemeParts
 
 var D: Dictionary = {}
 var group: Node3D
@@ -163,6 +178,11 @@ func clear_level() -> void:
 
 
 func apply_theme_env(TH: Dictionary) -> void:
+	if override_sun:
+		sun.light_color = DungeonThemes.srgb(TH.dir[0])
+		sun.light_energy = TH.dir[1] * DIR_K
+	if not override_environment:
+		return
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = DungeonThemes.srgb(TH.bg)
 	env.fog_enabled = true
@@ -176,8 +196,6 @@ func apply_theme_env(TH: Dictionary) -> void:
 	var ground := DungeonThemes.srgb(TH.hemi[1])
 	env.ambient_light_color = sky.lerp(ground, 0.2)  # mostly up-facing surfaces: lean to sky
 	env.ambient_light_energy = TH.hemi[2] * AMBIENT_K
-	sun.light_color = DungeonThemes.srgb(TH.dir[0])
-	sun.light_energy = TH.dir[1] * DIR_K
 
 
 func build(d: Dictionary) -> void:
@@ -253,7 +271,7 @@ func build(d: Dictionary) -> void:
 			var diff: float = rooms[rid].difficulty if rid >= 0 else (float(bfs[c]) / max_bfs if max_bfs > 0 else 0.5)
 			floor_colors_heat.append(mulc(heat_a.lerp(heat_b, minf(1.0, diff)), 0.55 + 0.45 * (1.0 - 0.09 * mini(walls8, 4))))
 			fs.add(wx.call(x), cell_rng.f(-0.02, 0.008), wz.call(y), 1, 1, 1, 0, base, maxi(0, bfs[c]) * D_STEP)
-	batches.floor = _batch(fs, geo.floor, mat.stone, "pop", 0.34, 2)
+	batches.floor = _batch("floor", fs, geo.floor, mat.stone, "pop", 0.34, 2)
 
 	# walls + trim caps
 	var near_floor_bfs := func(x: int, y: int) -> int:
@@ -275,8 +293,8 @@ func build(d: Dictionary) -> void:
 			var dl: float = near_floor_bfs.call(x, y) * D_STEP + 0.30
 			ws.add(wx.call(x), 0, wz.call(y), 1, h, 1, 0, mulc(lin(TH.wall), cell_rng.f(0.9, 1.08)), dl)
 			cs.add(wx.call(x), h, wz.call(y), 1, 1, 1, 0, mulc(lin(TH.cap), cell_rng.f(0.92, 1.1)), dl + 0.12)
-	batches.wall = _batch(ws, geo.wall, mat.stone, "rise", 0.42, 1)
-	batches.wallCap = _batch(cs, geo.wallCap, mat.stone, "pop", 0.3, 1)
+	batches.wall = _batch("wall", ws, geo.wall, mat.stone, "rise", 0.42, 1)
+	batches.wallCap = _batch("wallCap", cs, geo.wallCap, mat.stone, "pop", 0.3, 1)
 
 	# prop instance sets
 	var S := {}
@@ -463,25 +481,17 @@ func build(d: Dictionary) -> void:
 		["bossRock", "bossShard", "stone", "rise", 0.5, 1],
 	]
 	for sd in set_defs:
-		batches[sd[0]] = _batch(S[sd[0]], geo[sd[1]], mat[sd[2]], sd[3], sd[4], sd[5])
+		batches[sd[0]] = _batch(sd[0], S[sd[0]], geo[sd[1]], mat[sd[2]], sd[3], sd[4], sd[5])
 
 	# hero single meshes: portal swirl, boss rune ring, god-ray shafts
 	if portal_xz != null:
-		var m := MeshInstance3D.new()
-		m.mesh = geo.portal
-		m.material_override = mat.portal
-		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var m := _single("portal", geo.portal, mat.portal)
 		m.position = Vector3(portal_xz.x, 0.12, portal_xz.y)
-		group.add_child(m)
 		fx.spinners.append([m, 0.55])
 	if rune_xz != null:
-		var m := MeshInstance3D.new()
-		m.mesh = geo.runeRing
-		m.material_override = mat.rune
-		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var m := _single("runeRing", geo.runeRing, mat.rune)
 		m.position = Vector3(rune_xz[0], 0.06, rune_xz[1])
 		m.scale = Vector3.ONE * rune_xz[2]
-		group.add_child(m)
 		fx.spinners.append([m, -0.16])
 	if DungeonThemes.flag(TH, "shafts"):
 		var big: Array = []
@@ -492,13 +502,9 @@ func build(d: Dictionary) -> void:
 		for i in mini(2, big.size()):
 			shaft_at.append([wx.call(big[i].cx), wz.call(big[i].cy), 1.3])
 	for s in shaft_at:
-		var m := MeshInstance3D.new()
-		m.mesh = geo.shaft
-		m.material_override = mat.shaft
-		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var m := _single("shaft", geo.shaft, mat.shaft)
 		m.position = Vector3(s[0], 0, s[1])
 		m.scale = Vector3.ONE * s[2]
-		group.add_child(m)
 		fx.shafts.append(m)
 
 	_build_particles(d, TH, cell_rng, wx, wz, shaft_at)
@@ -558,11 +564,40 @@ func _add_light(pos: Vector3, col: int, intensity: float, dist: float, ph: float
 	lights.append(L)
 
 
-func _batch(s: InstSet, mesh: Mesh, material: Material, mode: String, dur: float, shadow: int) -> Batch:
+## The custom part for a set and the DungeonThemeParts that supplied it:
+## the theme's resource first, then the default one. [null, null] when none.
+func _custom_part(set_key: String) -> Array:
+	for p in [parts, default_parts]:
+		if p != null:
+			var r: Resource = p.part_for(set_key)
+			if r != null:
+				return [r, p]
+	return [null, null]
+
+
+func _batch(key: String, s: InstSet, mesh: Mesh, material: Material, mode: String, dur: float, shadow: int) -> Batch:
 	var b := Batch.new()
 	b.inst = s
 	b.mode = mode
 	b.dur = dur
+	var override_mat: Material = material
+	var custom := _custom_part(key)
+	if custom[0] != null:
+		var src: DungeonThemeParts = custom[1]
+		if custom[0] is PackedScene and src.scene_mode == DungeonThemeParts.SceneMode.INSTANCE_NODES:
+			var holder := Node3D.new()
+			holder.name = key
+			for i in s.n:
+				var inst: Node3D = (custom[0] as PackedScene).instantiate()
+				holder.add_child(inst)
+				b.nodes.append(inst)
+			b.node = holder
+			group.add_child(holder)
+			write_instances(b, INF)
+			return b
+		var cm: Mesh = custom[0] if custom[0] is Mesh else PartMeshes.flatten_scene(custom[0])
+		mesh = PartMeshes.with_fallback_materials(cm, material)
+		override_mat = material if src.use_theme_tint else null
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true  # must be set before instance_count
@@ -573,13 +608,34 @@ func _batch(s: InstSet, mesh: Mesh, material: Material, mode: String, dur: float
 		mm.set_instance_color(i, s.col[i])
 	b.mm = mm
 	var node := MultiMeshInstance3D.new()
+	node.name = key
 	node.multimesh = mm
-	node.material_override = material
+	node.material_override = override_mat
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow == 1 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	b.node = node
 	group.add_child(node)
 	write_instances(b, INF)
 	return b
+
+
+## One-off mesh (portal, rune ring, light shaft), or its custom Mesh/PackedScene.
+func _single(key: String, mesh: Mesh, material: Material) -> Node3D:
+	var custom := _custom_part(key)
+	if custom[0] is PackedScene:
+		var inst: Node3D = (custom[0] as PackedScene).instantiate()
+		group.add_child(inst)
+		return inst
+	var m := MeshInstance3D.new()
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if custom[0] is Mesh:
+		m.mesh = PartMeshes.with_fallback_materials(custom[0], material)
+		if (custom[1] as DungeonThemeParts).use_theme_tint:
+			m.material_override = material
+	else:
+		m.mesh = mesh
+		m.material_override = material
+	group.add_child(m)
+	return m
 
 
 static func ease_out_cubic(t: float) -> float:
@@ -607,7 +663,7 @@ func write_instances(b: Batch, t: float) -> void:
 			var m := maxf(ease_out_back(k) * minf(1.0, k * 8.0), 0.0001)
 			sc = Vector3(s.sx[i] * m, s.sy[i] * m, s.sz[i] * m)
 		var bas := GeoKit.euler_xyz(Vector3(s.rx[i], s.ry[i], s.rz[i])) * Basis.from_scale(sc)
-		b.mm.set_instance_transform(i, Transform3D(bas, Vector3(s.px[i], s.py[i], s.pz[i])))
+		b.set_xform(i, Transform3D(bas, Vector3(s.px[i], s.py[i], s.pz[i])))
 	b.settled = all_done
 
 
@@ -914,7 +970,7 @@ func live_update(time: float, tt: float, px_per_unit: float) -> void:
 			var g := maxf(0.0001, 1.0 if k >= 1.0 else ease_out_back(k) * minf(1.0, k * 8.0))
 			var fl := 0.86 + 0.22 * sin(time * 11.0 + i * 2.7) * sin(time * 5.3 + i * 1.31)
 			var sc := Vector3(s.sx[i] * g * (0.92 + 0.12 * sin(time * 13.0 + i * 3.1)), s.sy[i] * g * fl, s.sz[i] * g)
-			b.mm.set_instance_transform(i, Transform3D(Basis.from_scale(sc),
+			b.set_xform(i, Transform3D(Basis.from_scale(sc),
 				Vector3(s.px[i], s.py[i] + 0.03 * sin(time * 7.0 + i), s.pz[i])))
 	if batches.has("crystal"):
 		var b: Batch = batches.crystal
@@ -923,7 +979,7 @@ func live_update(time: float, tt: float, px_per_unit: float) -> void:
 			var k := clampf((tt - s.delay[i]) / b.dur, 0.0, 1.0)
 			var g := maxf(0.0001, 1.0 if k >= 1.0 else ease_out_back(k) * minf(1.0, k * 8.0))
 			var bas := Basis(Vector3.UP, s.ry[i] + time * 0.9) * Basis.from_scale(Vector3(s.sx[i], s.sy[i], s.sz[i]) * g)
-			b.mm.set_instance_transform(i, Transform3D(bas, Vector3(s.px[i], s.py[i] + 0.08 * sin(time * 2.1 + i * 1.7), s.pz[i])))
+			b.set_xform(i, Transform3D(bas, Vector3(s.px[i], s.py[i] + 0.08 * sin(time * 2.1 + i * 1.7), s.pz[i])))
 	liquid_mat.set_shader_parameter("u_time", time)
 	part_mat.set_shader_parameter("u_time", time)
 	part_mat.set_shader_parameter("u_zoom", px_per_unit)
@@ -942,6 +998,8 @@ func apply_heat(on: bool) -> void:
 		return
 	var src := floor_colors_heat if on else floor_colors_base
 	var mm: MultiMesh = batches.floor.mm
+	if mm == null:  # custom floor instanced as scene nodes: no per-tile colours
+		return
 	for i in src.size():
 		mm.set_instance_color(i, src[i])
 
