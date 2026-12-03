@@ -5,12 +5,14 @@ extends Node3D
 const BASE_HALF := 55.0  # half the visible height in world units at zoom 1
 const CAM_DIST := 220.0
 
+## Scene nodes (edit them in main.tscn): environment, key light, camera, post pass.
+@onready var world_env: WorldEnvironment = $WorldEnvironment
+@onready var sun: DirectionalLight3D = $Sun
+@onready var cam: Camera3D = $Camera
+@onready var post_rect: ColorRect = $PostFX/Rect
 var env: Environment
-var sun: DirectionalLight3D
-var cam: Camera3D
 var view: DungeonView
 var panel: DungeonPanel
-var post_rect: ColorRect
 var hints: Label
 
 var yaw := PI / 4
@@ -29,51 +31,12 @@ var fps_time := 0.0
 
 
 func _ready() -> void:
-	# environment: ACES tone map, bloom (glow), exponential fog, flat ambient
-	env = Environment.new()
-	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.tonemap_exposure = 1.08
-	env.glow_enabled = true
-	env.glow_intensity = 0.9
-	env.glow_strength = 1.0
-	env.glow_bloom = 0.04
-	env.glow_hdr_threshold = 0.85
-	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
-	var we := WorldEnvironment.new()
-	we.environment = env
-	add_child(we)
-
-	# warm key light with shadows
-	sun = DirectionalLight3D.new()
-	sun.shadow_enabled = true
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-	sun.shadow_bias = 0.04
-	sun.shadow_normal_bias = 1.2
-	add_child(sun)
-	sun.look_at_from_position(Vector3(72, 78, 46), Vector3.ZERO, Vector3.UP)
-
-	cam = Camera3D.new()
-	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
-	cam.near = 1.0
-	cam.far = 800.0
-	add_child(cam)
-	cam.current = true
+	env = world_env.environment
+	cam.make_current()
 
 	view = DungeonView.new()
 	add_child(view)
 	view.setup(env, sun)
-
-	# screen-space finishing pass (tilt-shift, grade, vignette, grain)
-	var post_layer := CanvasLayer.new()
-	post_layer.layer = 0
-	add_child(post_layer)
-	post_rect = ColorRect.new()
-	post_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
-	post_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var pm := ShaderMaterial.new()
-	pm.shader = preload("res://shaders/post.gdshader")
-	post_rect.material = pm
-	post_layer.add_child(post_rect)
 
 	var ui_layer := CanvasLayer.new()
 	ui_layer.layer = 1
@@ -110,15 +73,15 @@ func _set_post(on: bool) -> void:
 	post_rect.visible = on
 
 
-func resolve_theme(seed: int) -> String:
-	return DungeonThemes.auto_key(seed) if theme_sel == "auto" else theme_sel
+func resolve_theme(seed_value: int) -> String:
+	return DungeonThemes.auto_key(seed_value) if theme_sel == "auto" else theme_sel
 
 
 func forge(animate: bool) -> void:
-	var seed := int(panel.seed_box.value) & DungeonRng.MASK32
-	var theme_key := resolve_theme(seed)
+	var seed_value := int(panel.seed_box.value) & DungeonRng.MASK32
+	var theme_key := resolve_theme(seed_value)
 	var params := {
-		"seed": seed,
+		"seed": seed_value,
 		"room_count": int(panel.rooms.value),
 		"loop_chance": panel.loops.value / 100.0,
 		"decor_density": panel.decor.value / 100.0,
@@ -196,8 +159,8 @@ func _process(delta: float) -> void:
 	if fps_time >= 0.5:
 		panel.stat.fps.text = str(roundi(Engine.get_frames_per_second()))
 		panel.stat.calls.text = str(int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
-		var tr := Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
-		panel.stat.tris.text = ("%.2fM" % (tr / 1e6)) if tr > 1e6 else ("%dk" % roundi(tr / 1e3))
+		var tris := Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
+		panel.stat.tris.text = ("%.2fM" % (tris / 1e6)) if tris > 1e6 else ("%dk" % roundi(tris / 1e3))
 		fps_frames = 0
 		fps_time = 0.0
 

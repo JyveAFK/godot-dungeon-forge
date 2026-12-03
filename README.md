@@ -18,7 +18,9 @@ grid, rooms, props and name in both versions. `tests/parity_test.gd` checks this
 ## Running it
 
 1. Open Godot 4.8 and **Import** this folder (`project.godot`).
-2. Press **F5**. Everything is generated in code. There are no imported assets.
+2. Press **F5**. The dungeon, meshes and textures are generated in code. The environment, key
+   light, camera and post-FX pass are nodes in `main.tscn` that you can edit in the inspector.
+   Each theme still sets fog, background, ambient colour and light colour/energy when it forges.
 
 ## Controls
 
@@ -63,7 +65,9 @@ var d := DungeonGenerator.generate({
 ## Project layout
 
 ```
-project.godot, main.tscn
+project.godot
+main.tscn               WorldEnvironment, Sun (DirectionalLight3D), Camera (orthographic) and
+                        PostFX nodes; edit tone mapping, glow, shadows and camera here
 scripts/
   rng.gd                mulberry32 (bit-exact with the JS version), Math.imul, Math.round
   delaunay.gd           Bowyer-Watson triangulation
@@ -74,7 +78,7 @@ scripts/
   tex_kit.gd            procedural textures (stone, cracks, rune circle, portal swirl, glow)
   dungeon_view.gd       MultiMesh scene building, liquids, particles, lights, overlay, build reveal
   ui_panel.gd           control and telemetry panel
-  main.gd               environment, camera rig, input, wiring
+  main.gd               camera rig, input, wiring (uses the nodes in main.tscn)
 shaders/                liquid, particles (GL points), glow, additive decals, post pass
 tests/                  parity test and its fixtures (generated from the JS original)
 ```

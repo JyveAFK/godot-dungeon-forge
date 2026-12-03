@@ -32,13 +32,13 @@ const NAME_D := ["goth", "ath", "ruk", "esh", "mir", "gul", "dan", "oth", "ek", 
 static func generate(params: Dictionary) -> Dictionary:
 	var t0 := Time.get_ticks_usec()
 	var attempt := 0
-	var seed: int = int(params.seed) & DungeonRng.MASK32
+	var seed_value: int = int(params.seed) & DungeonRng.MASK32
 	var d: Dictionary = {}
 	while attempt < 5:
-		d = _try_generate(seed, params)
+		d = _try_generate(seed_value, params)
 		if d.valid:
 			break
-		seed = (DungeonRng.imul(seed, 9301) + 49297) & DungeonRng.MASK32
+		seed_value = (DungeonRng.imul(seed_value, 9301) + 49297) & DungeonRng.MASK32
 		attempt += 1
 	d.stats.gen_ms = (Time.get_ticks_usec() - t0) / 1000.0
 	d.stats.attempts = attempt + 1
@@ -89,8 +89,8 @@ static func _hypot(ax: float, ay: float, bx: float, by: float) -> float:
 	return sqrt(sum) * mx
 
 
-static func _try_generate(seed: int, params: Dictionary) -> Dictionary:
-	var rng := DungeonRng.new(seed)
+static func _try_generate(seed_value: int, params: Dictionary) -> Dictionary:
+	var rng := DungeonRng.new(seed_value)
 	var N: int = params.room_count
 	var TH: Dictionary = DungeonThemes.get_theme(params.theme_key)
 	var loop_chance: float = params.loop_chance
@@ -846,7 +846,7 @@ static func _try_generate(seed: int, params: Dictionary) -> Dictionary:
 		if e.is_loop:
 			loops += 1
 	return {
-		"valid": valid, "params": params, "seed": seed, "name": dungeon_name(rng, TH),
+		"valid": valid, "params": params, "seed": seed_value, "name": dungeon_name(rng, TH),
 		"W": W, "H": H, "grid": grid, "room_id": room_id, "corridor": corridor, "doorway": doorway,
 		"bfs": bfs, "max_bfs": max_bfs,
 		"rooms": rooms, "edges": edges, "entrance": entrance, "boss": boss, "max_depth": max_depth,

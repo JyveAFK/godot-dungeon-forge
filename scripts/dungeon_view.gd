@@ -606,8 +606,8 @@ func write_instances(b: Batch, t: float) -> void:
 		else:
 			var m := maxf(ease_out_back(k) * minf(1.0, k * 8.0), 0.0001)
 			sc = Vector3(s.sx[i] * m, s.sy[i] * m, s.sz[i] * m)
-		var basis := GeoKit.euler_xyz(Vector3(s.rx[i], s.ry[i], s.rz[i])) * Basis.from_scale(sc)
-		b.mm.set_instance_transform(i, Transform3D(basis, Vector3(s.px[i], s.py[i], s.pz[i])))
+		var bas := GeoKit.euler_xyz(Vector3(s.rx[i], s.ry[i], s.rz[i])) * Basis.from_scale(sc)
+		b.mm.set_instance_transform(i, Transform3D(bas, Vector3(s.px[i], s.py[i], s.pz[i])))
 	b.settled = all_done
 
 
@@ -922,8 +922,8 @@ func live_update(time: float, tt: float, px_per_unit: float) -> void:
 		for i in s.n:
 			var k := clampf((tt - s.delay[i]) / b.dur, 0.0, 1.0)
 			var g := maxf(0.0001, 1.0 if k >= 1.0 else ease_out_back(k) * minf(1.0, k * 8.0))
-			var basis := Basis(Vector3.UP, s.ry[i] + time * 0.9) * Basis.from_scale(Vector3(s.sx[i], s.sy[i], s.sz[i]) * g)
-			b.mm.set_instance_transform(i, Transform3D(basis, Vector3(s.px[i], s.py[i] + 0.08 * sin(time * 2.1 + i * 1.7), s.pz[i])))
+			var bas := Basis(Vector3.UP, s.ry[i] + time * 0.9) * Basis.from_scale(Vector3(s.sx[i], s.sy[i], s.sz[i]) * g)
+			b.mm.set_instance_transform(i, Transform3D(bas, Vector3(s.px[i], s.py[i] + 0.08 * sin(time * 2.1 + i * 1.7), s.pz[i])))
 	liquid_mat.set_shader_parameter("u_time", time)
 	part_mat.set_shader_parameter("u_time", time)
 	part_mat.set_shader_parameter("u_zoom", px_per_unit)

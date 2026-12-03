@@ -1,6 +1,53 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_0xm2m"]
+[ext_resource type="Shader" path="res://shaders/post.gdshader" id="2_h2yge"]
 
-[node name="Main" type="Node3D"]
-script = ExtResource("1_main")
+[sub_resource type="Environment" id="Environment_1bvp3"]
+background_mode = 1
+background_color = Color(0.02745098, 0.03137255, 0.050980393, 1)
+ambient_light_source = 2
+tonemap_mode = 3
+tonemap_exposure = 1.08
+glow_enabled = true
+glow_intensity = 0.9
+glow_bloom = 0.04
+glow_blend_mode = 0
+glow_hdr_threshold = 0.85
+fog_enabled = true
+fog_sky_affect = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_lquwl"]
+shader = ExtResource("2_h2yge")
+
+[node name="Main" type="Node3D" unique_id=1038705959]
+script = ExtResource("1_0xm2m")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1184326227]
+environment = SubResource("Environment_1bvp3")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1790841571]
+transform = Transform3D(0.53838927, -0.5681627, 0.62235695, 0, 0.7385306, 0.67422, -0.84269625, -0.36299282, 0.39761692, 72, 78, 46)
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 1.2
+directional_shadow_mode = 0
+directional_shadow_max_distance = 400.0
+
+[node name="Camera" type="Camera3D" parent="." unique_id=1670849060]
+transform = Transform3D(0.7071068, -0.42228097, 0.56716734, 0, 0.80209583, 0.59719545, -0.7071068, -0.42228097, 0.56716734, 124.77682, 131.383, 124.77682)
+projection = 1
+current = true
+size = 110.0
+near = 1.0
+far = 800.0
+
+[node name="PostFX" type="CanvasLayer" parent="." unique_id=143822360]
+layer = 0
+
+[node name="Rect" type="ColorRect" parent="PostFX" unique_id=1832087951]
+material = SubResource("ShaderMaterial_lquwl")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2

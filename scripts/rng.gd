@@ -10,8 +10,8 @@ const MASK32 := 0xFFFFFFFF
 var _a: int
 
 
-func _init(seed: int) -> void:
-	_a = seed & MASK32
+func _init(seed_value: int) -> void:
+	_a = seed_value & MASK32
 
 
 ## 32-bit integer multiply (JavaScript Math.imul), result as unsigned 32-bit.

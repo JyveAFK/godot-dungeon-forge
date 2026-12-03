@@ -195,10 +195,10 @@ func _ready() -> void:
 		_toggle_collapse()
 
 
-func _label(text: String, size: int, col: Color) -> Label:
+func _label(text: String, font_size: int, col: Color) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_font_size_override("font_size", font_size)
 	l.add_theme_color_override("font_color", col)
 	return l
 

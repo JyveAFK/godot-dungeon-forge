@@ -84,8 +84,8 @@ static func get_theme(key: String) -> Dictionary:
 
 
 ## AUTO theme: same seed hash as the original, so a seed picks the same theme.
-static func auto_key(seed: int) -> String:
-	var h := DungeonRng.imul((seed & 0xFFFFFFFF) ^ 0x9e37, 2654435761)
+static func auto_key(seed_value: int) -> String:
+	var h := DungeonRng.imul((seed_value & 0xFFFFFFFF) ^ 0x9e37, 2654435761)
 	return KEYS[h % KEYS.size()]
 
 

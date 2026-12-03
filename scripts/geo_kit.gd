@@ -95,7 +95,7 @@ static func to_mesh(g: Geo) -> ArrayMesh:
 # ---------------------------------------------------------------- primitives
 
 ## Flat triangle soup with the original's planar UV projection (bgFromTris).
-static func from_tris(pts: PackedVector3Array, center := Vector3.ZERO) -> Geo:
+static func from_tris(pts: PackedVector3Array) -> Geo:
 	var g := Geo.new()
 	for t in range(0, pts.size(), 3):
 		var a := pts[t]; var b := pts[t + 1]; var c := pts[t + 2]
