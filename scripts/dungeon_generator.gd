@@ -550,35 +550,46 @@ static func _try_generate(seed_value: int, params: Dictionary) -> Dictionary:
 					lake_mask[c] = 1
 					lake_cells.append(Vector2i(x, y))
 
-	# Doorway arches: one frame per perpendicular run of doorway cells (len <= 3).
+	# Doorway arches: one frame per straight opening between a corridor and a room.
+	# Deliberate fix over the JS original, which picked the run axis from the first
+	# room neighbour it found (east/west before north/south) and never checked the
+	# frame's ends. Corridor cells that run alongside a room, or that turn the corner
+	# into it, then got frames standing in the open floor and turned along the
+	# corridor. Here a run only grows over doorway cells that face the room on the
+	# same side, and an arch is kept only when both posts land on non-floor cells,
+	# so every frame sits in a gap in a wall, across the way in. This uses no RNG,
+	# so everything else stays seed-identical to the original.
 	var arches: Array = []
 	if true:
 		var aseen := PackedByteArray(); aseen.resize(W * H)
+		var dirs := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 		for y in H:
 			for x in W:
 				var c := y * W + x
 				if doorway[c] == 0 or aseen[c] != 0:
 					continue
-				var rx := 0
-				if x < W - 1 and room_id[c + 1] >= 0: rx = 1
-				elif x > 0 and room_id[c - 1] >= 0: rx = -1
-				var px := 1 if rx == 0 else 0
-				var py := 0 if rx == 0 else 1
-				var x0 := x; var y0 := y; var x1 := x; var y1 := y
-				while _in(W, H, x0 - px, y0 - py) and doorway[(y0 - py) * W + x0 - px] != 0 and aseen[(y0 - py) * W + x0 - px] == 0:
-					x0 -= px; y0 -= py
-				while _in(W, H, x1 + px, y1 + py) and doorway[(y1 + py) * W + x1 + px] != 0 and aseen[(y1 + py) * W + x1 + px] == 0:
-					x1 += px; y1 += py
-				var length := 0
-				var ax := x0; var ay := y0
-				while true:
-					aseen[ay * W + ax] = 1
-					length += 1
-					if ax == x1 and ay == y1:
-						break
-					ax += px; ay += py
-				if length <= 3:
+				for r: Vector2i in dirs:
+					if not _is_room(room_id, W, H, x + r.x, y + r.y):
+						continue
+					var px := 1 if r.y != 0 else 0
+					var py := 1 if r.x != 0 else 0
+					var x0 := x; var y0 := y; var x1 := x; var y1 := y
+					while _door_run(doorway, aseen, room_id, W, H, x0 - px, y0 - py, r):
+						x0 -= px; y0 -= py
+					while _door_run(doorway, aseen, room_id, W, H, x1 + px, y1 + py, r):
+						x1 += px; y1 += py
+					var length := absi(x1 - x0) + absi(y1 - y0) + 1
+					if length > 3 or not _solid(grid, W, H, x0 - px, y0 - py) or not _solid(grid, W, H, x1 + px, y1 + py):
+						continue
+					var ax := x0; var ay := y0
+					while true:
+						aseen[ay * W + ax] = 1
+						if ax == x1 and ay == y1:
+							break
+						ax += px; ay += py
 					arches.append({"x": (x0 + x1) / 2.0, "y": (y0 + y1) / 2.0, "px": px, "py": py, "len": length})
+					break
+				aseen[c] = 1
 
 	# -- 6. BFS field + validation --
 	var total := W * H
@@ -879,6 +890,22 @@ static func _put(props: Array, occ: PackedByteArray, W: int, kind: String, x: in
 
 static func _in(W: int, H: int, x: int, y: int) -> bool:
 	return x >= 0 and y >= 0 and x < W and y < H
+
+
+static func _is_room(room_id: PackedInt32Array, W: int, H: int, x: int, y: int) -> bool:
+	return _in(W, H, x, y) and room_id[y * W + x] >= 0
+
+
+## A cell can extend a doorway run if it is an unclaimed doorway that faces the room on side r.
+static func _door_run(doorway: PackedByteArray, aseen: PackedByteArray, room_id: PackedInt32Array,
+		W: int, H: int, x: int, y: int, r: Vector2i) -> bool:
+	return _in(W, H, x, y) and doorway[y * W + x] != 0 and aseen[y * W + x] == 0 \
+			and _is_room(room_id, W, H, x + r.x, y + r.y)
+
+
+## True for in-bounds cells that are not walkable floor (wall, void or pool): a post can stand there.
+static func _solid(grid: PackedByteArray, W: int, H: int, x: int, y: int) -> bool:
+	return _in(W, H, x, y) and grid[y * W + x] != FLOOR
 
 
 static func _near(doorway: PackedByteArray, W: int, H: int, x: int, y: int, d: int) -> bool:

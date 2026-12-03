@@ -9,7 +9,8 @@ result is carved into a tile grid and dressed with theme props, liquids, lights 
 stage draws from a single `mulberry32` stream, so a seed always rebuilds the same dungeon.
 
 The generator matches the JavaScript original exactly: the same seed and settings give the same tile
-grid, rooms, props and name in both versions. `tests/parity_test.gd` checks this.
+grid, rooms, props and name in both versions. `tests/parity_test.gd` checks this. The one
+deliberate difference is doorway arch placement, which fixes a bug in the original (see below).
 
 ![Dungeon Forge in Godot: seed 1337, Ancient theme](docs/preview.jpg)
 
@@ -183,7 +184,19 @@ mismatch. With Godot 4.8-rc1, all 76 cases match and the smoke test runs without
 
 ## Differences from the three.js version
 
-The generator is a 1:1 port. The rendering is as close as Godot allows, with these changes:
+The generator is a 1:1 port apart from one bug fix:
+
+- **Doorway arches.** The original chose each arch's direction from whichever side of the doorway
+  cell it checked first (east/west before north/south) and never checked where the posts landed.
+  Where a corridor runs alongside a room or turns into it at a corner, that put frames in the
+  open floor, turned along the corridor instead of across it (about a third of all arches). The
+  port only places an arch across a straight opening of 1 to 3 cells with a wall on both sides.
+  Every correctly placed original arch is kept, a few missed ones are added, and the generator
+  draws no random numbers here, so the rest of the dungeon is unchanged. The parity fixture's
+  `arches` and `archHash` come from `tests/tools/fixed_arches.mjs`, which applies the fixed rule
+  to the JavaScript generator's output; `archesOriginal` keeps the original count.
+
+The rendering is as close as Godot allows, with these changes:
 
 - **Lighting.** three.js uses a physically based light model with its own intensity units. Godot's
   units are different, so light strength is converted: Godot doesn't divide diffuse light by π,

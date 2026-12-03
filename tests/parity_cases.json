@@ -40,9 +40,11 @@
     "torches": 182,
     "pools": 0,
     "lakeCells": 102,
-    "arches": 89,
+    "arches": 60,
     "maxBfs": 170,
-    "roomTypes": "tccctcccbccsccsccccceecectcccccccccccccctc"
+    "roomTypes": "tccctcccbccsccsccccceecectcccccccccccccctc",
+    "archesOriginal": 89,
+    "archHash": 535254328
    }
   },
   {
@@ -81,9 +83,11 @@
     "torches": 183,
     "pools": 0,
     "lakeCells": 0,
-    "arches": 97,
+    "arches": 67,
     "maxBfs": 170,
-    "roomTypes": "tccctcccbccsccsccccceecectcccccccccccccctc"
+    "roomTypes": "tccctcccbccsccsccccceecectcccccccccccccctc",
+    "archesOriginal": 97,
+    "archHash": 4195912817
    }
   },
   {
@@ -123,9 +127,11 @@
     "torches": 179,
     "pools": 161,
     "lakeCells": 0,
-    "arches": 97,
+    "arches": 67,
     "maxBfs": 170,
-    "roomTypes": "tccctcccbccsccsccccceecectcccccccccccccctc"
+    "roomTypes": "tccctcccbccsccsccccceecectcccccccccccccctc",
+    "archesOriginal": 97,
+    "archHash": 4195912817
    }
   },
   {
@@ -167,9 +173,11 @@
     "torches": 182,
     "pools": 0,
     "lakeCells": 102,
-    "arches": 89,
+    "arches": 60,
     "maxBfs": 170,
-    "roomTypes": "tccctcccbccsccsccccceecectcccccccccccccctc"
+    "roomTypes": "tccctcccbccsccsccccceecectcccccccccccccctc",
+    "archesOriginal": 89,
+    "archHash": 535254328
    }
   },
   {
@@ -213,9 +221,11 @@
     "torches": 181,
     "pools": 65,
     "lakeCells": 0,
-    "arches": 98,
+    "arches": 68,
     "maxBfs": 170,
-    "roomTypes": "tccctcccbccsccsccccceecectcccccccccccccctc"
+    "roomTypes": "tccctcccbccsccsccccceecectcccccccccccccctc",
+    "archesOriginal": 98,
+    "archHash": 2419821746
    }
   },
   {
@@ -256,9 +266,11 @@
     "torches": 179,
     "pools": 68,
     "lakeCells": 0,
-    "arches": 97,
+    "arches": 67,
     "maxBfs": 170,
-    "roomTypes": "tccctcccbccsccsccccceecectcccccccccccccctc"
+    "roomTypes": "tccctcccbccsccsccccceecectcccccccccccccctc",
+    "archesOriginal": 97,
+    "archHash": 4195912817
    }
   },
   {
@@ -298,9 +310,11 @@
     "torches": 53,
     "pools": 0,
     "lakeCells": 169,
-    "arches": 22,
+    "arches": 19,
     "maxBfs": 92,
-    "roomTypes": "cttsetcebccc"
+    "roomTypes": "cttsetcebccc",
+    "archesOriginal": 22,
+    "archHash": 3978486111
    }
   },
   {
@@ -338,9 +352,11 @@
     "torches": 56,
     "pools": 0,
     "lakeCells": 0,
-    "arches": 23,
+    "arches": 18,
     "maxBfs": 108,
-    "roomTypes": "cttsetcebccc"
+    "roomTypes": "cttsetcebccc",
+    "archesOriginal": 23,
+    "archHash": 3468354405
    }
   },
   {
@@ -379,9 +395,11 @@
     "torches": 53,
     "pools": 39,
     "lakeCells": 0,
-    "arches": 23,
+    "arches": 18,
     "maxBfs": 110,
-    "roomTypes": "cttsetcebccc"
+    "roomTypes": "cttsetcebccc",
+    "archesOriginal": 23,
+    "archHash": 3468354405
    }
   },
   {
@@ -421,9 +439,11 @@
     "torches": 53,
     "pools": 0,
     "lakeCells": 169,
-    "arches": 22,
+    "arches": 19,
     "maxBfs": 92,
-    "roomTypes": "cttsetcebccc"
+    "roomTypes": "cttsetcebccc",
+    "archesOriginal": 22,
+    "archHash": 3978486111
    }
   },
   {
@@ -465,9 +485,11 @@
     "torches": 58,
     "pools": 15,
     "lakeCells": 0,
-    "arches": 22,
+    "arches": 19,
     "maxBfs": 92,
-    "roomTypes": "cttsetcebccc"
+    "roomTypes": "cttsetcebccc",
+    "archesOriginal": 22,
+    "archHash": 3978486111
    }
   },
   {
@@ -507,9 +529,11 @@
     "torches": 56,
     "pools": 16,
     "lakeCells": 0,
-    "arches": 23,
+    "arches": 18,
     "maxBfs": 110,
-    "roomTypes": "cttsetcebccc"
+    "roomTypes": "cttsetcebccc",
+    "archesOriginal": 23,
+    "archHash": 3468354405
    }
   },
   {
@@ -551,9 +575,11 @@
     "torches": 343,
     "pools": 0,
     "lakeCells": 100,
-    "arches": 215,
+    "arches": 146,
     "maxBfs": 190,
-    "roomTypes": "ccccceccbccceccscccccctccccctccccccccctcccccccceccccccsccccccccccccccctccccccccc"
+    "roomTypes": "ccccceccbccceccscccccctccccctccccccccctcccccccceccccccsccccccccccccccctccccccccc",
+    "archesOriginal": 215,
+    "archHash": 58854590
    }
   },
   {
@@ -592,9 +618,11 @@
     "torches": 336,
     "pools": 0,
     "lakeCells": 0,
-    "arches": 216,
+    "arches": 144,
     "maxBfs": 187,
-    "roomTypes": "ccccceccbccceccscccccctccccctccccccccctcccccccceccccccsccccccccccccccctccccccccc"
+    "roomTypes": "ccccceccbccceccscccccctccccctccccccccctcccccccceccccccsccccccccccccccctccccccccc",
+    "archesOriginal": 216,
+    "archHash": 1475479673
    }
   },
   {
@@ -634,9 +662,11 @@
     "torches": 323,
     "pools": 284,
     "lakeCells": 0,
-    "arches": 216,
+    "arches": 144,
     "maxBfs": 187,
-    "roomTypes": "ccccceccbccceccscccccctccccctccccccccctcccccccceccccccsccccccccccccccctccccccccc"
+    "roomTypes": "ccccceccbccceccscccccctccccctccccccccctcccccccceccccccsccccccccccccccctccccccccc",
+    "archesOriginal": 216,
+    "archHash": 1475479673
    }
   },
   {
@@ -678,9 +708,11 @@
     "torches": 343,
     "pools": 0,
     "lakeCells": 100,
-    "arches": 215,
+    "arches": 146,
     "maxBfs": 190,
-    "roomTypes": "ccccceccbccceccscccccctccccctccccccccctcccccccceccccccsccccccccccccccctccccccccc"
+    "roomTypes": "ccccceccbccceccscccccctccccctccccccccctcccccccceccccccsccccccccccccccctccccccccc",
+    "archesOriginal": 215,
+    "archHash": 58854590
    }
   },
   {
@@ -724,9 +756,11 @@
     "torches": 336,
     "pools": 122,
     "lakeCells": 0,
-    "arches": 225,
+    "arches": 137,
     "maxBfs": 187,
-    "roomTypes": "ccccceccbccceccscccccctccccctccccccccctcccccccceccccccsccccccccccccccctccccccccc"
+    "roomTypes": "ccccceccbccceccscccccctccccctccccccccctcccccccceccccccsccccccccccccccctccccccccc",
+    "archesOriginal": 225,
+    "archHash": 2965220837
    }
   },
   {
@@ -767,9 +801,11 @@
     "torches": 338,
     "pools": 127,
     "lakeCells": 0,
-    "arches": 216,
+    "arches": 144,
     "maxBfs": 187,
-    "roomTypes": "ccccceccbccceccscccccctccccctccccccccctcccccccceccccccsccccccccccccccctccccccccc"
+    "roomTypes": "ccccceccbccceccscccccctccccctccccccccctcccccccceccccccsccccccccccccccctccccccccc",
+    "archesOriginal": 216,
+    "archHash": 1475479673
    }
   },
   {
@@ -811,9 +847,11 @@
     "torches": 135,
     "pools": 0,
     "lakeCells": 100,
-    "arches": 64,
+    "arches": 42,
     "maxBfs": 153,
-    "roomTypes": "cceececcbccccccccccsctsctccttc"
+    "roomTypes": "cceececcbccccccccccsctsctccttc",
+    "archesOriginal": 64,
+    "archHash": 3125131123
    }
   },
   {
@@ -852,9 +890,11 @@
     "torches": 136,
     "pools": 0,
     "lakeCells": 0,
-    "arches": 64,
+    "arches": 37,
     "maxBfs": 143,
-    "roomTypes": "cceececcbccccccccccsctsctccttc"
+    "roomTypes": "cceececcbccccccccccsctsctccttc",
+    "archesOriginal": 64,
+    "archHash": 1121887396
    }
   },
   {
@@ -894,9 +934,11 @@
     "torches": 129,
     "pools": 112,
     "lakeCells": 0,
-    "arches": 64,
+    "arches": 37,
     "maxBfs": 143,
-    "roomTypes": "cceececcbccccccccccsctsctccttc"
+    "roomTypes": "cceececcbccccccccccsctsctccttc",
+    "archesOriginal": 64,
+    "archHash": 1121887396
    }
   },
   {
@@ -938,9 +980,11 @@
     "torches": 135,
     "pools": 0,
     "lakeCells": 100,
-    "arches": 64,
+    "arches": 42,
     "maxBfs": 153,
-    "roomTypes": "cceececcbccccccccccsctsctccttc"
+    "roomTypes": "cceececcbccccccccccsctsctccttc",
+    "archesOriginal": 64,
+    "archHash": 3125131123
    }
   },
   {
@@ -984,9 +1028,11 @@
     "torches": 132,
     "pools": 44,
     "lakeCells": 0,
-    "arches": 60,
+    "arches": 36,
     "maxBfs": 167,
-    "roomTypes": "cceececcbccccccccccsctsctccttc"
+    "roomTypes": "cceececcbccccccccccsctsctccttc",
+    "archesOriginal": 60,
+    "archHash": 3340602652
    }
   },
   {
@@ -1027,9 +1073,11 @@
     "torches": 138,
     "pools": 47,
     "lakeCells": 0,
-    "arches": 64,
+    "arches": 37,
     "maxBfs": 143,
-    "roomTypes": "cceececcbccccccccccsctsctccttc"
+    "roomTypes": "cceececcbccccccccccsctsctccttc",
+    "archesOriginal": 64,
+    "archHash": 1121887396
    }
   },
   {
@@ -1069,9 +1117,11 @@
     "torches": 188,
     "pools": 178,
     "lakeCells": 0,
-    "arches": 83,
+    "arches": 65,
     "maxBfs": 164,
-    "roomTypes": "cscscccceccbcccccttectccecccctcccccccccccc"
+    "roomTypes": "cscscccceccbcccccttectccecccctcccccccccccc",
+    "archesOriginal": 83,
+    "archHash": 1671969535
    }
   },
   {
@@ -1109,9 +1159,11 @@
     "torches": 57,
     "pools": 46,
     "lakeCells": 0,
-    "arches": 21,
+    "arches": 14,
     "maxBfs": 85,
-    "roomTypes": "teesctteccsb"
+    "roomTypes": "teesctteccsb",
+    "archesOriginal": 21,
+    "archHash": 1685439684
    }
   },
   {
@@ -1151,9 +1203,11 @@
     "torches": 361,
     "pools": 309,
     "lakeCells": 0,
-    "arches": 224,
+    "arches": 164,
     "maxBfs": 186,
-    "roomTypes": "cccccecccccbccccccccctccccccceccttccccccccccccccccccccccscccccecccctsccccccccccc"
+    "roomTypes": "cccccecccccbccccccccctccccccceccttccccccccccccccccccccccscccccecccctsccccccccccc",
+    "archesOriginal": 224,
+    "archHash": 394698270
    }
   },
   {
@@ -1193,9 +1247,11 @@
     "torches": 130,
     "pools": 122,
     "lakeCells": 0,
-    "arches": 70,
+    "arches": 52,
     "maxBfs": 114,
-    "roomTypes": "cccccecccccbcccsctccecsccceccc"
+    "roomTypes": "cccccecccccbcccsctccecsccceccc",
+    "archesOriginal": 70,
+    "archHash": 4043316473
    }
   },
   {
@@ -1235,9 +1291,11 @@
     "torches": 162,
     "pools": 124,
     "lakeCells": 0,
-    "arches": 108,
+    "arches": 57,
     "maxBfs": 206,
-    "roomTypes": "cccccectcecccccscbccccccetccccccctctccsccc"
+    "roomTypes": "cccccectcecccccscbccccccetccccccctctccsccc",
+    "archesOriginal": 108,
+    "archHash": 1112785679
    }
   },
   {
@@ -1276,9 +1334,11 @@
     "torches": 166,
     "pools": 0,
     "lakeCells": 0,
-    "arches": 108,
+    "arches": 57,
     "maxBfs": 204,
-    "roomTypes": "cccccectcecccccscbccccccetccccccctctccsccc"
+    "roomTypes": "cccccectcecccccscbccccccetccccccctctccsccc",
+    "archesOriginal": 108,
+    "archHash": 1112785679
    }
   },
   {
@@ -1318,9 +1378,11 @@
     "torches": 162,
     "pools": 124,
     "lakeCells": 0,
-    "arches": 108,
+    "arches": 57,
     "maxBfs": 206,
-    "roomTypes": "cccccectcecccccscbccccccetccccccctctccsccc"
+    "roomTypes": "cccccectcecccccscbccccccetccccccctctccsccc",
+    "archesOriginal": 108,
+    "archHash": 1112785679
    }
   },
   {
@@ -1362,9 +1424,11 @@
     "torches": 163,
     "pools": 0,
     "lakeCells": 94,
-    "arches": 100,
+    "arches": 47,
     "maxBfs": 202,
-    "roomTypes": "cccccectcecccccscbccccccetccccccctctccsccc"
+    "roomTypes": "cccccectcecccccscbccccccetccccccctctccsccc",
+    "archesOriginal": 100,
+    "archHash": 3731244290
    }
   },
   {
@@ -1407,9 +1471,11 @@
     "torches": 163,
     "pools": 56,
     "lakeCells": 0,
-    "arches": 110,
+    "arches": 55,
     "maxBfs": 202,
-    "roomTypes": "cccccectcecccccscbccccccetccccccctctccsccc"
+    "roomTypes": "cccccectcecccccscbccccccetccccccctctccsccc",
+    "archesOriginal": 110,
+    "archHash": 1140485694
    }
   },
   {
@@ -1450,9 +1516,11 @@
     "torches": 163,
     "pools": 58,
     "lakeCells": 0,
-    "arches": 108,
+    "arches": 57,
     "maxBfs": 204,
-    "roomTypes": "cccccectcecccccscbccccccetccccccctctccsccc"
+    "roomTypes": "cccccectcecccccscbccccccetccccccctctccsccc",
+    "archesOriginal": 108,
+    "archHash": 1112785679
    }
   },
   {
@@ -1491,9 +1559,11 @@
     "torches": 52,
     "pools": 39,
     "lakeCells": 0,
-    "arches": 25,
+    "arches": 16,
     "maxBfs": 76,
-    "roomTypes": "etsecccstbte"
+    "roomTypes": "etsecccstbte",
+    "archesOriginal": 25,
+    "archHash": 3272923050
    }
   },
   {
@@ -1531,9 +1601,11 @@
     "torches": 53,
     "pools": 0,
     "lakeCells": 0,
-    "arches": 25,
+    "arches": 16,
     "maxBfs": 76,
-    "roomTypes": "etsecccstbte"
+    "roomTypes": "etsecccstbte",
+    "archesOriginal": 25,
+    "archHash": 3272923050
    }
   },
   {
@@ -1572,9 +1644,11 @@
     "torches": 52,
     "pools": 39,
     "lakeCells": 0,
-    "arches": 25,
+    "arches": 16,
     "maxBfs": 76,
-    "roomTypes": "etsecccstbte"
+    "roomTypes": "etsecccstbte",
+    "archesOriginal": 25,
+    "archHash": 3272923050
    }
   },
   {
@@ -1614,9 +1688,11 @@
     "torches": 49,
     "pools": 0,
     "lakeCells": 165,
-    "arches": 25,
+    "arches": 17,
     "maxBfs": 76,
-    "roomTypes": "etsecccstbte"
+    "roomTypes": "etsecccstbte",
+    "archesOriginal": 25,
+    "archHash": 202364159
    }
   },
   {
@@ -1658,9 +1734,11 @@
     "torches": 56,
     "pools": 14,
     "lakeCells": 0,
-    "arches": 25,
+    "arches": 17,
     "maxBfs": 76,
-    "roomTypes": "etsecccstbte"
+    "roomTypes": "etsecccstbte",
+    "archesOriginal": 25,
+    "archHash": 202364159
    }
   },
   {
@@ -1700,9 +1778,11 @@
     "torches": 51,
     "pools": 15,
     "lakeCells": 0,
-    "arches": 25,
+    "arches": 16,
     "maxBfs": 78,
-    "roomTypes": "etsecccstbte"
+    "roomTypes": "etsecccstbte",
+    "archesOriginal": 25,
+    "archHash": 3272923050
    }
   },
   {
@@ -1742,9 +1822,11 @@
     "torches": 316,
     "pools": 265,
     "lakeCells": 0,
-    "arches": 235,
+    "arches": 139,
     "maxBfs": 195,
-    "roomTypes": "ccccccccccccccccccceeccsccccctcccccccccccccccccctcceccccccctscccbccccctccccccccc"
+    "roomTypes": "ccccccccccccccccccceeccsccccctcccccccccccccccccctcceccccccctscccbccccctccccccccc",
+    "archesOriginal": 235,
+    "archHash": 3290523903
    }
   },
   {
@@ -1783,9 +1865,11 @@
     "torches": 321,
     "pools": 0,
     "lakeCells": 0,
-    "arches": 235,
+    "arches": 139,
     "maxBfs": 195,
-    "roomTypes": "ccccccccccccccccccceeccsccccctcccccccccccccccccctcceccccccctscccbccccctccccccccc"
+    "roomTypes": "ccccccccccccccccccceeccsccccctcccccccccccccccccctcceccccccctscccbccccctccccccccc",
+    "archesOriginal": 235,
+    "archHash": 3290523903
    }
   },
   {
@@ -1825,9 +1909,11 @@
     "torches": 316,
     "pools": 265,
     "lakeCells": 0,
-    "arches": 235,
+    "arches": 139,
     "maxBfs": 195,
-    "roomTypes": "ccccccccccccccccccceeccsccccctcccccccccccccccccctcceccccccctscccbccccctccccccccc"
+    "roomTypes": "ccccccccccccccccccceeccsccccctcccccccccccccccccctcceccccccctscccbccccctccccccccc",
+    "archesOriginal": 235,
+    "archHash": 3290523903
    }
   },
   {
@@ -1869,9 +1955,11 @@
     "torches": 318,
     "pools": 0,
     "lakeCells": 112,
-    "arches": 236,
+    "arches": 138,
     "maxBfs": 197,
-    "roomTypes": "ccccccccccccccccccceeccsccccctcccccccccccccccccctcceccccccctscccbccccctccccccccc"
+    "roomTypes": "ccccccccccccccccccceeccsccccctcccccccccccccccccctcceccccccctscccbccccctccccccccc",
+    "archesOriginal": 236,
+    "archHash": 3414868564
    }
   },
   {
@@ -1915,9 +2003,11 @@
     "torches": 324,
     "pools": 122,
     "lakeCells": 0,
-    "arches": 234,
+    "arches": 140,
     "maxBfs": 189,
-    "roomTypes": "ccccccccccccccccccceeccsccccctcccccccccccccccccctcceccccccctscccbccccctccccccccc"
+    "roomTypes": "ccccccccccccccccccceeccsccccctcccccccccccccccccctcceccccccctscccbccccctccccccccc",
+    "archesOriginal": 234,
+    "archHash": 2693038047
    }
   },
   {
@@ -1958,9 +2048,11 @@
     "torches": 330,
     "pools": 122,
     "lakeCells": 0,
-    "arches": 235,
+    "arches": 139,
     "maxBfs": 195,
-    "roomTypes": "ccccccccccccccccccceeccsccccctcccccccccccccccccctcceccccccctscccbccccctccccccccc"
+    "roomTypes": "ccccccccccccccccccceeccsccccctcccccccccccccccccctcceccccccctscccbccccctccccccccc",
+    "archesOriginal": 235,
+    "archHash": 3290523903
    }
   },
   {
@@ -2000,9 +2092,11 @@
     "torches": 107,
     "pools": 89,
     "lakeCells": 0,
-    "arches": 71,
+    "arches": 45,
     "maxBfs": 96,
-    "roomTypes": "tcccccesccccectccbcccstcctcecc"
+    "roomTypes": "tcccccesccccectccbcccstcctcecc",
+    "archesOriginal": 71,
+    "archHash": 17546322
    }
   },
   {
@@ -2041,9 +2135,11 @@
     "torches": 113,
     "pools": 0,
     "lakeCells": 0,
-    "arches": 71,
+    "arches": 45,
     "maxBfs": 96,
-    "roomTypes": "tcccccesccccectccbcccstcctcecc"
+    "roomTypes": "tcccccesccccectccbcccstcctcecc",
+    "archesOriginal": 71,
+    "archHash": 17546322
    }
   },
   {
@@ -2083,9 +2179,11 @@
     "torches": 107,
     "pools": 89,
     "lakeCells": 0,
-    "arches": 71,
+    "arches": 45,
     "maxBfs": 96,
-    "roomTypes": "tcccccesccccectccbcccstcctcecc"
+    "roomTypes": "tcccccesccccectccbcccstcctcecc",
+    "archesOriginal": 71,
+    "archHash": 17546322
    }
   },
   {
@@ -2126,9 +2224,11 @@
     "torches": 111,
     "pools": 0,
     "lakeCells": 214,
-    "arches": 79,
+    "arches": 49,
     "maxBfs": 96,
-    "roomTypes": "tcccccesccccectccbcccstcctcecc"
+    "roomTypes": "tcccccesccccectccbcccstcctcecc",
+    "archesOriginal": 79,
+    "archHash": 303898417
    }
   },
   {
@@ -2171,9 +2271,11 @@
     "torches": 109,
     "pools": 37,
     "lakeCells": 0,
-    "arches": 72,
+    "arches": 46,
     "maxBfs": 93,
-    "roomTypes": "tcccccesccccectccbcccstcctcecc"
+    "roomTypes": "tcccccesccccectccbcccstcctcecc",
+    "archesOriginal": 72,
+    "archHash": 2151512383
    }
   },
   {
@@ -2214,9 +2316,11 @@
     "torches": 116,
     "pools": 41,
     "lakeCells": 0,
-    "arches": 71,
+    "arches": 45,
     "maxBfs": 96,
-    "roomTypes": "tcccccesccccectccbcccstcctcecc"
+    "roomTypes": "tcccccesccccectccbcccstcctcecc",
+    "archesOriginal": 71,
+    "archHash": 17546322
    }
   },
   {
@@ -2257,9 +2361,11 @@
     "torches": 207,
     "pools": 71,
     "lakeCells": 0,
-    "arches": 112,
+    "arches": 61,
     "maxBfs": 158,
-    "roomTypes": "ccccccccccsccecctsccecccccctctcctcbccccecc"
+    "roomTypes": "ccccccccccsccecctsccecccccctctcctcbccccecc",
+    "archesOriginal": 112,
+    "archHash": 2343141931
    }
   },
   {
@@ -2298,9 +2404,11 @@
     "torches": 62,
     "pools": 18,
     "lakeCells": 0,
-    "arches": 24,
+    "arches": 13,
     "maxBfs": 119,
-    "roomTypes": "csecctebectc"
+    "roomTypes": "csecctebectc",
+    "archesOriginal": 24,
+    "archHash": 3884945997
    }
   },
   {
@@ -2341,9 +2449,11 @@
     "torches": 345,
     "pools": 132,
     "lakeCells": 0,
-    "arches": 236,
+    "arches": 132,
     "maxBfs": 187,
-    "roomTypes": "ccceccccccccccccccccccccccccctsctcbccccctcccccccccccctccccccecccccccceccccccsccc"
+    "roomTypes": "ccceccccccccccccccccccccccccctsctcbccccctcccccccccccctccccccecccccccceccccccsccc",
+    "archesOriginal": 236,
+    "archHash": 222521639
    }
   },
   {
@@ -2384,9 +2494,11 @@
     "torches": 139,
     "pools": 46,
     "lakeCells": 0,
-    "arches": 68,
+    "arches": 40,
     "maxBfs": 125,
-    "roomTypes": "ccccetctcccteccscbcecccccsccct"
+    "roomTypes": "ccccetctcccteccscbcecccccsccct",
+    "archesOriginal": 68,
+    "archHash": 1610747819
    }
   },
   {
@@ -2428,9 +2540,11 @@
     "torches": 162,
     "pools": 0,
     "lakeCells": 112,
-    "arches": 92,
+    "arches": 64,
     "maxBfs": 126,
-    "roomTypes": "ctcccccccbcccsccecccccccccccctccccttcscccc"
+    "roomTypes": "ctcccccccbcccsccecccccccccccctccccttcscccc",
+    "archesOriginal": 92,
+    "archHash": 3884963110
    }
   },
   {
@@ -2470,9 +2584,11 @@
     "torches": 57,
     "pools": 0,
     "lakeCells": 49,
-    "arches": 27,
+    "arches": 11,
     "maxBfs": 74,
-    "roomTypes": "etttsccctbcs"
+    "roomTypes": "etttsccctbcs",
+    "archesOriginal": 27,
+    "archHash": 1750846979
    }
   },
   {
@@ -2514,9 +2630,11 @@
     "torches": 343,
     "pools": 0,
     "lakeCells": 143,
-    "arches": 263,
+    "arches": 143,
     "maxBfs": 183,
-    "roomTypes": "cccccccccbccccccccccccecccccccccccccscccccccccccccccsccccccccccectctcccceccccccc"
+    "roomTypes": "cccccccccbccccccccccccecccccccccccccscccccccccccccccsccccccccccectctcccceccccccc",
+    "archesOriginal": 263,
+    "archHash": 1071394532
    }
   },
   {
@@ -2558,9 +2676,11 @@
     "torches": 120,
     "pools": 0,
     "lakeCells": 122,
-    "arches": 74,
+    "arches": 49,
     "maxBfs": 117,
-    "roomTypes": "sccccccccbccscecctcctccccccccc"
+    "roomTypes": "sccccccccbccscecctcctccccccccc",
+    "archesOriginal": 74,
+    "archHash": 914039005
    }
   },
   {
@@ -2601,9 +2721,11 @@
     "torches": 199,
     "pools": 67,
     "lakeCells": 0,
-    "arches": 105,
+    "arches": 65,
     "maxBfs": 179,
-    "roomTypes": "ecctcccccsecttcccccccccccccccsctcccccccecb"
+    "roomTypes": "ecctcccccsecttcccccccccccccccsctcccccccecb",
+    "archesOriginal": 105,
+    "archHash": 678363122
    }
   },
   {
@@ -2642,9 +2764,11 @@
     "torches": 72,
     "pools": 19,
     "lakeCells": 0,
-    "arches": 26,
+    "arches": 14,
     "maxBfs": 105,
-    "roomTypes": "ttbettcccece"
+    "roomTypes": "ttbettcccece",
+    "archesOriginal": 26,
+    "archHash": 1992784205
    }
   },
   {
@@ -2685,9 +2809,11 @@
     "torches": 345,
     "pools": 119,
     "lakeCells": 0,
-    "arches": 260,
+    "arches": 156,
     "maxBfs": 187,
-    "roomTypes": "cccccccceccceccccccccccccscccccesccccccccbcctccccccttccccccccccccccccccccccccccc"
+    "roomTypes": "cccccccceccceccccccccccccscccccesccccccccbcctccccccttccccccccccccccccccccccccccc",
+    "archesOriginal": 260,
+    "archHash": 1699036062
    }
   },
   {
@@ -2728,9 +2854,11 @@
     "torches": 136,
     "pools": 45,
     "lakeCells": 0,
-    "arches": 75,
+    "arches": 40,
     "maxBfs": 116,
-    "roomTypes": "scbccttccccetccccceccccccecscc"
+    "roomTypes": "scbccttccccetccccceccccccecscc",
+    "archesOriginal": 75,
+    "archHash": 2349498140
    }
   },
   {
@@ -2771,9 +2899,11 @@
     "torches": 176,
     "pools": 71,
     "lakeCells": 0,
-    "arches": 86,
+    "arches": 69,
     "maxBfs": 142,
-    "roomTypes": "cccctcccccccecctestcscceccccctcccbcccccccc"
+    "roomTypes": "cccctcccccccecctestcscceccccctcccbcccccccc",
+    "archesOriginal": 86,
+    "archHash": 2555186317
    }
   },
   {
@@ -2812,9 +2942,11 @@
     "torches": 58,
     "pools": 19,
     "lakeCells": 0,
-    "arches": 18,
+    "arches": 14,
     "maxBfs": 78,
-    "roomTypes": "estetetcbctc"
+    "roomTypes": "estetetcbctc",
+    "archesOriginal": 18,
+    "archHash": 4028042775
    }
   },
   {
@@ -2855,9 +2987,11 @@
     "torches": 337,
     "pools": 134,
     "lakeCells": 0,
-    "arches": 215,
+    "arches": 162,
     "maxBfs": 167,
-    "roomTypes": "ccccccccccccctcccccccccceccccccccccccccccccctccccccccsctccccccccccccbcsccccccccc"
+    "roomTypes": "ccccccccccccctcccccccccceccccccccccccccccccctccccccccsctccccccccccccbcsccccccccc",
+    "archesOriginal": 215,
+    "archHash": 2279782973
    }
   },
   {
@@ -2898,9 +3032,11 @@
     "torches": 132,
     "pools": 50,
     "lakeCells": 0,
-    "arches": 75,
+    "arches": 57,
     "maxBfs": 105,
-    "roomTypes": "ccccccesbcctsccccctccecccccecc"
+    "roomTypes": "ccccccesbcctsccccctccecccccecc",
+    "archesOriginal": 75,
+    "archHash": 3338040266
    }
   },
   {
@@ -2944,9 +3080,11 @@
     "torches": 170,
     "pools": 62,
     "lakeCells": 0,
-    "arches": 94,
+    "arches": 69,
     "maxBfs": 122,
-    "roomTypes": "cceccccsctccccccccctccccccbescccctcccccccc"
+    "roomTypes": "cceccccsctccccccccctccccccbescccctcccccccc",
+    "archesOriginal": 94,
+    "archHash": 1687218583
    }
   },
   {
@@ -2987,9 +3125,11 @@
     "torches": 52,
     "pools": 18,
     "lakeCells": 0,
-    "arches": 23,
+    "arches": 15,
     "maxBfs": 111,
-    "roomTypes": "ttbcccececce"
+    "roomTypes": "ttbcccececce",
+    "archesOriginal": 23,
+    "archHash": 1829233265
    }
   },
   {
@@ -3033,9 +3173,11 @@
     "torches": 342,
     "pools": 124,
     "lakeCells": 0,
-    "arches": 240,
+    "arches": 161,
     "maxBfs": 174,
-    "roomTypes": "cccccccccccccccccccceccccctcccccctcccccccccccccccsccccccbcccccccccccccccescccecc"
+    "roomTypes": "cccccccccccccccccccceccccctcccccctcccccccccccccccsccccccbcccccccccccccccescccecc",
+    "archesOriginal": 240,
+    "archHash": 1479681658
    }
   },
   {
@@ -3079,9 +3221,11 @@
     "torches": 119,
     "pools": 40,
     "lakeCells": 0,
-    "arches": 78,
+    "arches": 52,
     "maxBfs": 107,
-    "roomTypes": "tctcsccccccctescccccecccccbcce"
+    "roomTypes": "tctcsccccccctescccccecccccbcce",
+    "archesOriginal": 78,
+    "archHash": 479532775
    }
   },
   {
@@ -3120,9 +3264,11 @@
     "torches": 166,
     "pools": 0,
     "lakeCells": 0,
-    "arches": 114,
+    "arches": 58,
     "maxBfs": 99,
-    "roomTypes": "ccccccctcctscccccccccccccecctctbeecccscccc"
+    "roomTypes": "ccccccctcctscccccccccccccecctctbeecccscccc",
+    "archesOriginal": 114,
+    "archHash": 2740581084
    }
   },
   {
@@ -3160,9 +3306,11 @@
     "torches": 60,
     "pools": 0,
     "lakeCells": 0,
-    "arches": 25,
+    "arches": 16,
     "maxBfs": 106,
-    "roomTypes": "bcctsttectee"
+    "roomTypes": "bcctsttectee",
+    "archesOriginal": 25,
+    "archHash": 3178817857
    }
   },
   {
@@ -3201,9 +3349,11 @@
     "torches": 336,
     "pools": 0,
     "lakeCells": 0,
-    "arches": 218,
+    "arches": 149,
     "maxBfs": 177,
-    "roomTypes": "tcccccccccccscccccceccccccccceccccccccccccccccccctccccbcccccctccccccccccccccscte"
+    "roomTypes": "tcccccccccccscccccceccccccccceccccccccccccccccccctccccbcccccctccccccccccccccscte",
+    "archesOriginal": 218,
+    "archHash": 327493166
    }
   },
   {
@@ -3242,10 +3392,13 @@
     "torches": 108,
     "pools": 0,
     "lakeCells": 0,
-    "arches": 76,
+    "arches": 47,
     "maxBfs": 98,
-    "roomTypes": "csececcsccbecccccccctccctcccct"
+    "roomTypes": "csececcsccbecccccccctccctcccct",
+    "archesOriginal": 76,
+    "archHash": 2386323452
    }
   }
- ]
+ ],
+ "arches_note": "arches/archHash use the fixed doorway-arch placement (tests/tools/fixed_arches.mjs); archesOriginal is the unmodified JS count."
 }
