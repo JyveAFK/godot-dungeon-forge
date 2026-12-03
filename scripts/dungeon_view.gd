@@ -1136,7 +1136,7 @@ func set_overlay_static(graph_on: bool) -> void:
 
 
 ## Per-frame: flicker flames, bob/spin crystals, drive shader time, flicker lights.
-func live_update(time: float, tt: float, px_per_unit: float) -> void:
+func live_update(time: float, tt: float) -> void:
 	for key in ["flame", "flameCore"]:
 		if not batches.has(key):
 			continue
@@ -1159,7 +1159,6 @@ func live_update(time: float, tt: float, px_per_unit: float) -> void:
 			b.set_xform(i, Transform3D(bas, Vector3(s.px[i], s.py[i] + 0.08 * sin(time * 2.1 + i * 1.7), s.pz[i])))
 	liquid_mat.set_shader_parameter("u_time", time)
 	part_mat.set_shader_parameter("u_time", time)
-	part_mat.set_shader_parameter("u_zoom", px_per_unit)
 	for sp in fx.spinners:
 		sp[0].rotation.y = time * sp[1]
 	for L in lights:

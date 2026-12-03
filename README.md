@@ -24,11 +24,16 @@ grid, rooms, props and name in both versions. `tests/parity_test.gd` checks this
 
 ## Controls
 
+The camera is a Blender-style controller (`scripts/blender_cam.gd`) on the **Camera** node.
+
 | Action | Input |
 | --- | --- |
-| Pan | left-drag |
+| Fly | hold right mouse: mouse to look, `W` `A` `S` `D` to move, `E` / `Space` up, `Q` down, `Shift` faster, wheel sets fly speed |
+| Orbit | middle-drag (or `Alt` + left-drag) |
+| Pan | `Shift` + middle-drag (or `Alt` + `Shift` + left-drag) |
 | Zoom | mouse wheel / trackpad pinch |
-| Orbit | right-drag or shift + left-drag |
+| Perspective / orthographic | `Numpad 5` (flying switches to perspective) |
+| Frame the dungeon | `Home` / `Numpad .` |
 | Random seed and forge | `R` or **Roll** |
 | Cycle theme | `T` |
 | Cycle ceilings | `C` |
@@ -36,6 +41,11 @@ grid, rooms, props and name in both versions. `tests/parity_test.gd` checks this
 | Difficulty heatmap | `H` |
 | Post FX | `P` |
 | Skip build animation | `Space` |
+
+Hotkeys are ignored while you fly, so `Space` and the movement keys only move the camera. A new
+seed or room count reframes the camera; changing theme or toggles keeps your view. The camera's
+speeds, sensitivities and options (`Emulate Three Button Mouse`, `Auto Perspective`) are in the
+inspector, and its field of view sets the perspective lens.
 
 The panel at the top left has the same controls as the original: seed, theme (AUTO, Ancient,
 Molten, Frost, Grim, Verdant), object layers, rooms (12 to 80), loopiness, decor density, and the
@@ -153,7 +163,8 @@ scripts/
   part_meshes.gd        merges custom scenes into meshes, fills in missing materials
   dungeon_view.gd       MultiMesh scene building, liquids, particles, lights, overlay, build reveal
   ui_panel.gd           control and telemetry panel
-  main.gd               camera rig, input, wiring (uses the nodes in main.tscn)
+  blender_cam.gd        Blender-style camera controller (fly, orbit, pan, zoom, persp/ortho)
+  main.gd               hotkeys, panel wiring, framing (uses the nodes in main.tscn)
 shaders/                liquid, particles (GL points), glow, additive decals, ceiling, post pass
 tests/                  parity test and its fixtures (generated from the JS original)
 ```
@@ -163,7 +174,7 @@ tests/                  parity test and its fixtures (generated from the JS orig
 ```bash
 godot --headless --import                          # first run only: builds the class cache
 godot --headless -s res://tests/parity_test.gd     # generator vs the JavaScript original
-godot --headless -s res://tests/smoke_test.gd      # every theme, toggle and hotkey, theme overrides, custom parts, ceilings
+godot --headless -s res://tests/smoke_test.gd      # every theme, toggle and hotkey, theme overrides, custom parts, camera, ceilings
 ```
 
 The parity test runs 76 cases: 9 seeds × 4 room/loop/decor settings, plus every theme on two seeds.

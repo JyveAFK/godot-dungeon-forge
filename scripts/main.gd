@@ -27,25 +27,26 @@ extends Node3D
 @export var verdant_parts: DungeonThemeParts
 @export_group("")
 
-const BASE_HALF := 55.0  # half the visible height in world units at zoom 1
-const CAM_DIST := 220.0
+## Framing: half the visible height is the dungeon's larger side times this,
+## kept between these limits.
+const FRAME_K := 0.62
+const FRAME_MIN := 25.0
+const FRAME_MAX := 250.0
 
 ## Scene nodes (edit them in main.tscn): environment, key light, camera, post pass.
+## The camera is driven by BlenderCam (scripts/blender_cam.gd).
 @onready var world_env: WorldEnvironment = $WorldEnvironment
 @onready var sun: DirectionalLight3D = $Sun
-@onready var cam: Camera3D = $Camera
+@onready var cam: BlenderCam = $Camera
 @onready var post_rect: ColorRect = $PostFX/Rect
 var env: Environment
 var view: DungeonView
 var panel: DungeonPanel
 var hints: Label
 
-var yaw := PI / 4
-var pitch := 0.64
-var zoom := 1.0
-var cam_target := Vector3.ZERO
-var dragging := false
-var orbiting := false
+## Seed and grid size of the dungeon the camera was last framed on.
+var framed_for := ""
+var last_dungeon: Dictionary
 
 var theme_sel := "auto"
 var animating := false
@@ -71,7 +72,7 @@ func _ready() -> void:
 	panel.ceiling_height_init = roundi(ceiling_height_scale * 100.0)
 	ui_layer.add_child(panel)
 	hints = Label.new()
-	hints.text = "drag pan · wheel zoom · shift/right-drag orbit · R reforge · T theme · C ceilings · G graph · H heat · P post · Space skip"
+	hints.text = "RMB fly (WASD, Q/E) · MMB orbit · shift+MMB pan · wheel zoom · Home frame · Num5 persp/ortho · R reforge · T theme · C ceilings · G graph · H heat · P post · Space skip"
 	hints.add_theme_font_size_override("font_size", 11)
 	hints.add_theme_color_override("font_color", Color(0.6, 0.63, 0.7, 0.8))
 	hints.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_KEEP_SIZE, 16)
@@ -94,7 +95,7 @@ func _ready() -> void:
 		ceiling_mode = m
 		forge(false))
 
-	_update_cam()
+	cam.frame_requested.connect(_frame_dungeon)
 	forge(true)
 
 
@@ -147,11 +148,13 @@ func forge(animate: bool) -> void:
 	panel.stat.ms.text = "%.1fms" % st.gen_ms
 	view.apply_heat(panel.t_heat.button_pressed)
 
-	# frame the whole dungeon
-	cam_target = Vector3.ZERO
-	var fit := BASE_HALF / (maxf(d.W, d.H) * 0.62)
-	zoom = clampf(fit, 0.22, 2.2)
-	_update_cam()
+	# frame the whole dungeon when it's a new one; keep the view for theme
+	# and toggle changes
+	last_dungeon = d
+	var key := "%d:%dx%d" % [d.seed, d.W, d.H]
+	if key != framed_for:
+		framed_for = key
+		_frame_dungeon()
 
 	if animate and panel.t_anim.button_pressed:
 		animating = true
@@ -170,12 +173,9 @@ func _finish_anim() -> void:
 	panel.set_stage_done()
 
 
-func _update_cam() -> void:
-	var cp := cos(pitch)
-	var sp := sin(pitch)
-	var f := Vector3(cp * sin(yaw), sp, cp * cos(yaw))
-	cam.size = 2.0 * BASE_HALF / zoom
-	cam.look_at_from_position(cam_target + f * CAM_DIST, cam_target, Vector3.UP)
+func _frame_dungeon() -> void:
+	var half := clampf(maxf(last_dungeon.W, last_dungeon.H) * FRAME_K, FRAME_MIN, FRAME_MAX)
+	cam.frame(Vector3.ZERO, half)
 
 
 func _process(delta: float) -> void:
@@ -187,8 +187,7 @@ func _process(delta: float) -> void:
 		panel.set_stage(anim_t, view.anim_end)
 		if anim_t > view.anim_end + 0.35:
 			_finish_anim()
-	var px_per_unit := get_viewport().get_visible_rect().size.y / cam.size
-	view.live_update(elapsed, anim_t - 2.3 if animating else INF, px_per_unit)
+	view.live_update(elapsed, anim_t - 2.3 if animating else INF)
 	(post_rect.material as ShaderMaterial).set_shader_parameter("time", elapsed)
 
 	fps_frames += 1
@@ -202,37 +201,10 @@ func _process(delta: float) -> void:
 		fps_time = 0.0
 
 
+## Mouse and trackpad navigation is handled by the camera (BlenderCam). It also
+## consumes key presses while flying, so hotkeys don't fire mid-flight.
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton:
-		var mb := event as InputEventMouseButton
-		if mb.button_index == MOUSE_BUTTON_WHEEL_UP or mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			if mb.pressed:
-				var dir := 1.0 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else -1.0
-				zoom = clampf(zoom * exp(dir * 0.12 * maxf(mb.factor, 1.0)), 0.12, 6.0)
-				_update_cam()
-		elif mb.button_index == MOUSE_BUTTON_LEFT or mb.button_index == MOUSE_BUTTON_RIGHT:
-			if mb.pressed:
-				orbiting = mb.button_index == MOUSE_BUTTON_RIGHT or mb.shift_pressed
-				dragging = mb.button_index == MOUSE_BUTTON_LEFT and not mb.shift_pressed
-			else:
-				dragging = false
-				orbiting = false
-	elif event is InputEventMagnifyGesture:
-		zoom = clampf(zoom * (event as InputEventMagnifyGesture).factor, 0.12, 6.0)
-		_update_cam()
-	elif event is InputEventMouseMotion and (dragging or orbiting):
-		var rel := (event as InputEventMouseMotion).relative
-		if orbiting:
-			yaw -= rel.x * 0.005
-			pitch = clampf(pitch + rel.y * 0.005, 0.32, 1.15)
-		else:
-			var wpp := (2.0 * BASE_HALF / zoom) / get_viewport().get_visible_rect().size.y
-			var fx := sin(yaw)
-			var fz := cos(yaw)
-			cam_target.x += (-rel.x * fz - rel.y * fx) * wpp
-			cam_target.z += (rel.x * fx - rel.y * fz) * wpp
-		_update_cam()
-	elif event is InputEventKey and event.pressed and not event.echo:
+	if event is InputEventKey and event.pressed and not event.echo:
 		_on_key((event as InputEventKey).keycode)
 
 
