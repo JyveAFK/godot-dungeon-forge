@@ -90,6 +90,57 @@ func _run() -> void:
 	main.default_parts = null
 	main.molten_parts = null
 
+	# ceilings: every mode, animated and not; props and floors don't change
+	main.theme_sel = "auto"
+	main.ceiling_mode = DungeonCeilings.Mode.OFF
+	main.forge(false)
+	var base_pillars: int = v.batches.pillar.inst.n
+	var base_floor_y: float = v.batches.floor.inst.py[0]
+	var base_walls: int = v.batches.wall.inst.n
+	_check(v.ceiling == null and v.ceiling_plan.is_empty(), "ceilings off: no ceiling")
+	for m in [DungeonCeilings.Mode.RAISED_WALLS, DungeonCeilings.Mode.CUTAWAY, DungeonCeilings.Mode.SOLID]:
+		main.ceiling_mode = m
+		main.forge(true)
+		await _frames(40)
+		main._on_key(KEY_SPACE)
+		await _frames(2)
+		var top := 0.0
+		for i in v.batches.wallCap.inst.n:
+			top = maxf(top, v.batches.wallCap.inst.py[i])
+		var label: String = DungeonCeilings.MODE_LABELS[m]
+		_check(top > 6.0, label + ": walls rise to cathedral height (%.1f)" % top)
+		_check(v.batches.wall.inst.n > base_walls, label + ": tall walls are stacked")
+		_check(v.batches.pillar.inst.n == base_pillars and is_equal_approx(v.batches.floor.inst.py[0], base_floor_y), label + ": props and floors unchanged")
+		if m == DungeonCeilings.Mode.RAISED_WALLS:
+			_check(v.ceiling == null, label + ": no ceiling mesh")
+		else:
+			_check(v.ceiling != null and v.ceiling.visible and v.ceiling.mesh.get_surface_count() == 1, label + ": ceiling mesh built and shown")
+			var solid: bool = m == DungeonCeilings.Mode.SOLID
+			_check((v.ceiling.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON) == solid, label + ": shadows only for solid roofs")
+	var styles := {}
+	var classes := {}
+	var lowest := INF
+	for reg in v.ceiling_plan.regions:
+		styles[reg.style] = true
+		classes[reg.cls] = true
+		lowest = minf(lowest, reg.spring)
+	_check(lowest >= DungeonCeilings.MIN_H - 0.001, "no ceiling below the minimum")
+	_check(styles.size() == 3, "flat, vault and dome ceilings all appear")
+	_check(classes.size() >= 4, "ceiling heights span oppressive to cathedral")
+	var boss_apex: float = v.ceiling_plan.regions[v.D.boss].apex
+	_check(v.ceiling_plan.regions[v.D.boss].cls == DungeonCeilings.CATHEDRAL, "boss room is cathedral height")
+	main.panel.ceil_height.value = 200
+	main.forge(false)
+	_check(v.ceiling_plan.regions[v.D.boss].apex > boss_apex * 1.5, "height scale raises ceilings")
+	main.panel.ceil_height.value = 50
+	main.forge(false)
+	_check(v.ceiling_plan.regions[v.D.boss].apex < boss_apex, "height scale lowers ceilings")
+	_check(DungeonCeilings.plan(v.D, 0.5).hash() == v.ceiling_plan.hash(), "ceiling plan is deterministic")
+	main.panel.ceil_height.value = 100
+	main._on_key(KEY_C)
+	_check(main.ceiling_mode == DungeonCeilings.Mode.OFF and main.panel.ceil_mode.selected == 0, "C cycles ceiling mode")
+	main.forge(false)
+	_check(v.ceiling == null and v.batches.wall.inst.n == base_walls, "back to the original walls")
 	# camera: BlenderCam drives the Camera node
 	var cam: BlenderCam = main.cam
 	_check(cam.projection == Camera3D.PROJECTION_ORTHOGONAL, "camera starts orthographic")

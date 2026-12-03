@@ -82,6 +82,13 @@ var override_sun := true
 ## Custom art for the current theme, then the fallback for every theme (either may be null).
 var parts: DungeonThemeParts
 var default_parts: DungeonThemeParts
+## Ceilings (DungeonCeilings.Mode) and the height scale (1 = as planned).
+var ceiling_mode := DungeonCeilings.Mode.OFF
+var ceiling_scale := 1.0
+## The ceiling plan of the current dungeon (empty when ceilings are off).
+var ceiling_plan: Dictionary = {}
+var ceiling: MeshInstance3D
+var _ceiling_reveal := Vector2.ZERO  # build-animation window (start, end) in seconds
 
 var D: Dictionary = {}
 var group: Node3D
@@ -154,6 +161,10 @@ func _build_materials() -> void:
 	moss.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT
 	mat.moss = moss
 	mat.bark = _std(0.95, 0.0)
+	var ceil_mat := ShaderMaterial.new()
+	ceil_mat.shader = preload("res://shaders/ceiling.gdshader")
+	ceil_mat.set_shader_parameter("stone", tex.stone)
+	mat.ceiling = ceil_mat
 	mat.crack = _additive(tex.crack, 1.0, true)
 	mat.rune = _additive(tex.rune, 0.85, false, DungeonThemes.srgb(0xff5040))
 	mat.portal = _additive(tex.swirl, 0.9, false, DungeonThemes.srgb(0x3fd0bb))
@@ -171,6 +182,8 @@ func clear_level() -> void:
 	if group:
 		group.queue_free()
 	group = null
+	ceiling = null
+	ceiling_plan = {}
 	batches = {}
 	lights = []
 	overlay = {}
@@ -283,18 +296,39 @@ func build(d: Dictionary) -> void:
 				if nx >= 0 and ny >= 0 and nx < W and ny < H and bfs[ny * W + nx] >= 0:
 					b = mini(b, bfs[ny * W + nx])
 		return 0 if b == 10000 else b
+	# with ceilings on, each wall rises to the tallest ceiling corner next to it
+	var ceil_on := ceiling_mode != DungeonCeilings.Mode.OFF
+	var solid := ceiling_mode == DungeonCeilings.Mode.SOLID
+	var wall_need := PackedFloat32Array()
+	if ceil_on:
+		ceiling_plan = DungeonCeilings.plan(d, ceiling_scale)
+		wall_need = _wall_heights(d, ceiling_plan, DungeonCeilings.SHELL if solid else 0.0)
 	var ws := InstSet.new()
 	var cs := InstSet.new()
 	for y in H:
 		for x in W:
 			if grid[y * W + x] != WALL:
 				continue
-			var h := 2.0 + cell_rng.f(-0.25, 0.25)
+			# rng draws stay in the original order, so props match with ceilings on or off
+			var jitter := cell_rng.f(-0.25, 0.25)
+			var h := 2.0 + jitter
 			var dl: float = near_floor_bfs.call(x, y) * D_STEP + 0.30
-			ws.add(wx.call(x), 0, wz.call(y), 1, h, 1, 0, mulc(lin(TH.wall), cell_rng.f(0.9, 1.08)), dl)
-			cs.add(wx.call(x), h, wz.call(y), 1, 1, 1, 0, mulc(lin(TH.cap), cell_rng.f(0.92, 1.1)), dl + 0.12)
+			var wcol := mulc(lin(TH.wall), cell_rng.f(0.9, 1.08))
+			var ccol := mulc(lin(TH.cap), cell_rng.f(0.92, 1.1))
+			if ceil_on and wall_need[y * W + x] > 0.0:
+				h = wall_need[y * W + x] + 0.1 + absf(jitter) * 0.5
+			# tall walls are stacked from ~2-unit blocks so the stone isn't stretched
+			var n := 1 if h <= 2.4 else ceili(h / 2.2)
+			var seg := h / n
+			for k in n:
+				ws.add(wx.call(x), k * seg, wz.call(y), 1, seg, 1, 0, wcol, dl + k * 0.05)
+			cs.add(wx.call(x), h, wz.call(y), 1, 1, 1, 0, ccol, dl + 0.12 + (n - 1) * 0.05)
 	batches.wall = _batch("wall", ws, geo.wall, mat.stone, "rise", 0.42, 1)
 	batches.wallCap = _batch("wallCap", cs, geo.wallCap, mat.stone, "pop", 0.3, 1)
+	if ceiling_mode == DungeonCeilings.Mode.CUTAWAY or solid:
+		ceiling = _build_ceiling(d, ceiling_plan, TH, solid)
+		group.add_child(ceiling)
+		_ceiling_reveal = Vector2(max_bfs * D_STEP + 0.5, max_bfs * D_STEP + 1.2)
 
 	# prop instance sets
 	var S := {}
@@ -505,6 +539,11 @@ func build(d: Dictionary) -> void:
 		var m := _single("shaft", geo.shaft, mat.shaft)
 		m.position = Vector3(s[0], 0, s[1])
 		m.scale = Vector3.ONE * s[2]
+		if ceiling:
+			# stop the shaft (6 units tall) at the ceiling
+			var c := clampi(roundi(s[1] + hh - 0.5), 0, H - 1) * W + clampi(roundi(s[0] + hw - 0.5), 0, W - 1)
+			var reg := DungeonCeilings.region_of(ceiling_plan, room_id, c)
+			m.scale.y = minf(s[2], DungeonCeilings.height_at(reg, s[0] + hw - 0.5, s[1] + hh - 0.5) / 6.0)
 		fx.shafts.append(m)
 
 	_build_particles(d, TH, cell_rng, wx, wz, shaft_at)
@@ -573,6 +612,132 @@ func _custom_part(set_key: String) -> Array:
 			if r != null:
 				return [r, p]
 	return [null, null]
+
+
+## Height each wall cell must reach: the highest ceiling corner of any covered
+## (floor or pool) cell around it, plus `extra`. 0 where no covered cell touches.
+static func _wall_heights(d: Dictionary, p: Dictionary, extra: float) -> PackedFloat32Array:
+	var W: int = d.W
+	var H: int = d.H
+	var grid: PackedByteArray = d.grid
+	var room_id: PackedInt32Array = d.room_id
+	var top := PackedFloat32Array()
+	top.resize(W * H)
+	for y in H:
+		for x in W:
+			var c := y * W + x
+			if grid[c] == FLOOR or grid[c] == POOL:
+				var hs := DungeonCeilings.cell_corners(DungeonCeilings.region_of(p, room_id, c), x, y)
+				top[c] = maxf(maxf(hs[0], hs[1]), maxf(hs[2], hs[3])) + extra
+	var need := PackedFloat32Array()
+	need.resize(W * H)
+	for y in H:
+		for x in W:
+			if grid[y * W + x] != WALL:
+				continue
+			var m := 0.0
+			for oy in range(-1, 2):
+				for ox in range(-1, 2):
+					var nx := x + ox
+					var ny := y + oy
+					if nx >= 0 and ny >= 0 and nx < W and ny < H:
+						m = maxf(m, top[ny * W + nx])
+			need[y * W + x] = m
+	return need
+
+
+## One mesh for every ceiling: a quad per covered cell at its corner heights
+## (facing down), step faces where two regions of different height meet, and in
+## SOLID mode an outer shell facing up.
+func _build_ceiling(d: Dictionary, p: Dictionary, TH: Dictionary, solid: bool) -> MeshInstance3D:
+	var W: int = d.W
+	var H: int = d.H
+	var grid: PackedByteArray = d.grid
+	var room_id: PackedInt32Array = d.room_id
+	var hw := W / 2.0
+	var hh := H / 2.0
+	var shell := DungeonCeilings.SHELL if solid else 0.0
+	var crng := DungeonRng.new((int(d.seed) ^ 0x2C3E1105) & DungeonRng.MASK32)
+	var base := mulc(lin(TH.wall), 0.9)
+	var covered := func(c: int) -> bool: return grid[c] == FLOOR or grid[c] == POOL
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for y in H:
+		for x in W:
+			var c := y * W + x
+			if not covered.call(c):
+				continue
+			var reg := DungeonCeilings.region_of(p, room_id, c)
+			var hs := DungeonCeilings.cell_corners(reg, x, y)
+			var col := mulc(base, crng.f(0.86, 1.04))
+			var gx := [x - 0.5, x + 0.5, x + 0.5, x - 0.5]
+			var gy := [y - 0.5, y - 0.5, y + 0.5, y + 0.5]
+			var pts: Array[Vector3] = []
+			var nrm: Array[Vector3] = []
+			for i in 4:
+				pts.append(Vector3(gx[i] - hw + 0.5, hs[i], gy[i] - hh + 0.5))
+				nrm.append(DungeonCeilings.normal_at(reg, gx[i], gy[i]))
+			_quad(st, pts, nrm, col, Vector3.DOWN)
+			if solid:
+				var up: Array[Vector3] = []
+				var un: Array[Vector3] = []
+				for i in 4:
+					up.append(pts[i] + Vector3(0, shell, 0))
+					un.append(-nrm[i])
+				_quad(st, up, un, mulc(lin(TH.cap), crng.f(0.9, 1.05)), Vector3.UP)
+			# steps to the right (+x) and below (+y) neighbours of another region
+			for dir in [Vector2i(1, 0), Vector2i(0, 1)]:
+				var nx: int = x + dir.x
+				var ny: int = y + dir.y
+				if nx >= W or ny >= H:
+					continue
+				var nc := ny * W + nx
+				if not covered.call(nc) or room_id[nc] == room_id[c]:
+					continue
+				var nh := DungeonCeilings.cell_corners(DungeonCeilings.region_of(p, room_id, nc), nx, ny)
+				# shared edge: this cell's corners 1,2 (right) or 3,2 (below);
+				# the neighbour's 0,3 (left) or 0,1 (top)
+				var a := [1, 2] if dir.x == 1 else [3, 2]
+				var b := [0, 3] if dir.x == 1 else [0, 1]
+				var e0: Vector3 = pts[a[0]]
+				var e1: Vector3 = pts[a[1]]
+				var lo0 := minf(hs[a[0]], nh[b[0]])
+				var hi0 := maxf(hs[a[0]], nh[b[0]]) + shell
+				var lo1 := minf(hs[a[1]], nh[b[1]])
+				var hi1 := maxf(hs[a[1]], nh[b[1]]) + shell
+				if hi0 - lo0 < 0.01 and hi1 - lo1 < 0.01:
+					continue
+				var q: Array[Vector3] = [Vector3(e0.x, lo0, e0.z), Vector3(e1.x, lo1, e1.z),
+					Vector3(e1.x, hi1, e1.z), Vector3(e0.x, hi0, e0.z)]
+				var n := Vector3(dir.x, 0, dir.y)
+				_quad(st, q, [n, n, n, n], col, n)
+				_quad(st, q, [-n, -n, -n, -n], col, -n)
+	var mi := MeshInstance3D.new()
+	mi.name = "Ceiling"
+	mi.mesh = st.commit()
+	# fake bounce light from the floor, in the theme's floor colour
+	var cm: ShaderMaterial = mat.ceiling
+	cm.set_shader_parameter("bounce_color", DungeonThemes.srgb(TH.floor))
+	mi.material_override = cm
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if solid else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
+
+
+## Two triangles for quad p0..p3, wound so the front face points along `facing`.
+static func _quad(st: SurfaceTool, p: Array[Vector3], n: Array[Vector3], col: Color, facing: Vector3) -> void:
+	for t in [[0, 1, 2], [0, 2, 3]]:
+		var i0: int = t[0]
+		var i1: int = t[1]
+		var i2: int = t[2]
+		# Godot's front face is clockwise; Plane(a, b, c) gives its normal
+		if (p[i0] - p[i2]).cross(p[i0] - p[i1]).dot(facing) < 0.0:
+			var tmp := i1
+			i1 = i2
+			i2 = tmp
+		for i in [i0, i1, i2]:
+			st.set_color(col)
+			st.set_normal(n[i])
+			st.add_vertex(p[i])
 
 
 func _batch(key: String, s: InstSet, mesh: Mesh, material: Material, mode: String, dur: float, shadow: int) -> Batch:
@@ -670,11 +835,22 @@ func write_instances(b: Batch, t: float) -> void:
 func settle_all() -> void:
 	for k in batches:
 		write_instances(batches[k], INF)
+	_reveal_ceiling(INF)
+
+
+## The ceiling grows up from the floor once the walls are up.
+func _reveal_ceiling(tt: float) -> void:
+	if not ceiling:
+		return
+	var k := ease_out_cubic(clampf((tt - _ceiling_reveal.x) / (_ceiling_reveal.y - _ceiling_reveal.x), 0.0, 1.0))
+	ceiling.visible = k > 0.0
+	ceiling.scale = Vector3(1, maxf(k, 0.0001), 1)
 
 
 func unsettle_all() -> void:
 	for k in batches:
 		batches[k].settled = false
+	_reveal_ceiling(-1e9)
 
 
 # ------------------------------------------------------------------ liquids / particles
@@ -928,6 +1104,7 @@ func apply_reveal(t: float, graph_on: bool) -> void:
 		var b: Batch = batches[k]
 		if not b.settled:
 			write_instances(b, tt)
+	_reveal_ceiling(tt)
 	var light_ramp := phase(t, 2.6, anim_end * 0.85)
 	for L in lights:
 		L.set_meta("ramp", light_ramp)
