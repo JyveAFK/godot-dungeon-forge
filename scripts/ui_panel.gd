@@ -8,6 +8,7 @@ signal object_toggled(category: String, on: bool)
 signal graph_toggled(on: bool)
 signal heat_toggled(on: bool)
 signal post_toggled(on: bool)
+signal ceiling_mode_chosen(mode: int)
 
 const STAGES := ["SCATTER", "SEPARATE", "DELAUNAY", "MST+LOOPS", "CARVE", "THEME"]
 const C_TEXT := Color("c9cdd8")
@@ -22,6 +23,11 @@ var t_graph: CheckBox
 var t_heat: CheckBox
 var t_anim: CheckBox
 var t_post: CheckBox
+var ceil_mode: OptionButton
+var ceil_height: HSlider
+## Starting values for the ceiling controls (set before the panel enters the tree).
+var ceiling_mode_init := 0
+var ceiling_height_init := 100
 var name_label: Label
 var sub_label: RichTextLabel
 var theme_label: Label
@@ -78,7 +84,7 @@ func _ready() -> void:
 	root.add_child(sub_label)
 
 	_body = VBoxContainer.new()
-	_body.add_theme_constant_override("separation", 10)
+	_body.add_theme_constant_override("separation", 6)
 	root.add_child(_body)
 
 	var pipe := HFlowContainer.new()
@@ -151,6 +157,21 @@ func _ready() -> void:
 	rooms = _slider("ROOMS", 12, 80, 42, "")
 	loops = _slider("LOOPINESS", 0, 40, 15, "%")
 	decor = _slider("DECOR DENSITY", 0, 100, 60, "%")
+
+	# ceilings
+	var ceil_row := HBoxContainer.new()
+	_body.add_child(ceil_row)
+	var cl := _label("CEILINGS  [C]", 11, C_DIM)
+	cl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ceil_row.add_child(cl)
+	ceil_mode = OptionButton.new()
+	for label in DungeonCeilings.MODE_LABELS:
+		ceil_mode.add_item(label)
+	ceil_mode.select(ceiling_mode_init)
+	ceil_mode.add_theme_font_size_override("font_size", 12)
+	ceil_mode.item_selected.connect(func(i): ceiling_mode_chosen.emit(i))
+	ceil_row.add_child(ceil_mode)
+	ceil_height = _slider("CEILING HEIGHT", 50, 200, ceiling_height_init, "%")
 
 	# toggles
 	t_graph = _check("Graph overlay  [G]", false)
@@ -241,6 +262,11 @@ func _toggle_collapse() -> void:
 func roll_seed() -> void:
 	seed_box.set_value_no_signal(1 + randi() % 999999)
 	forge_requested.emit(true)
+
+
+## Select a ceiling mode from code (the C hotkey) without re-emitting.
+func select_ceiling_mode(mode: int) -> void:
+	ceil_mode.select(mode)
 
 
 func select_theme_button(key: String) -> void:

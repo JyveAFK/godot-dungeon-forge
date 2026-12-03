@@ -10,6 +10,13 @@ extends Node3D
 ## Turn off to keep the values set on the Sun node.
 @export var theme_overrides_sun := true
 
+@export_group("Ceilings")
+## Starting ceiling mode (also in the panel, and C cycles it). See DungeonCeilings.Mode.
+@export var ceiling_mode := DungeonCeilings.Mode.OFF
+## Starting height scale: 0.5 squashes every ceiling toward the oppressive
+## minimum, 2.0 doubles the height above it.
+@export_range(0.5, 2.0, 0.05) var ceiling_height_scale := 1.0
+
 @export_group("Custom Parts")
 ## Used for any slot a theme's own resource leaves empty (and for themes without one).
 @export var default_parts: DungeonThemeParts
@@ -60,9 +67,11 @@ func _ready() -> void:
 	ui_layer.layer = 1
 	add_child(ui_layer)
 	panel = DungeonPanel.new()
+	panel.ceiling_mode_init = ceiling_mode
+	panel.ceiling_height_init = roundi(ceiling_height_scale * 100.0)
 	ui_layer.add_child(panel)
 	hints = Label.new()
-	hints.text = "drag pan · wheel zoom · shift/right-drag orbit · R reforge · T theme · G graph · H heat · P post · Space skip"
+	hints.text = "drag pan · wheel zoom · shift/right-drag orbit · R reforge · T theme · C ceilings · G graph · H heat · P post · Space skip"
 	hints.add_theme_font_size_override("font_size", 11)
 	hints.add_theme_color_override("font_color", Color(0.6, 0.63, 0.7, 0.8))
 	hints.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_KEEP_SIZE, 16)
@@ -81,6 +90,9 @@ func _ready() -> void:
 			view.set_overlay_static(panel.t_graph.button_pressed))
 	panel.heat_toggled.connect(func(on): view.apply_heat(on))
 	panel.post_toggled.connect(_set_post)
+	panel.ceiling_mode_chosen.connect(func(m):
+		ceiling_mode = m
+		forge(false))
 
 	_update_cam()
 	forge(true)
@@ -110,6 +122,9 @@ func forge(animate: bool) -> void:
 	view.override_sun = theme_overrides_sun
 	view.parts = get(theme_key + "_parts")
 	view.default_parts = default_parts
+	view.ceiling_mode = ceiling_mode
+	ceiling_height_scale = panel.ceil_height.value / 100.0
+	view.ceiling_scale = ceiling_height_scale
 	view.build(d)
 	view.apply_object_vis()
 
@@ -236,6 +251,10 @@ func _on_key(key: Key) -> void:
 			forge(true)
 		KEY_P:
 			panel.t_post.button_pressed = not panel.t_post.button_pressed
+		KEY_C:
+			ceiling_mode = ((ceiling_mode + 1) % DungeonCeilings.Mode.size()) as DungeonCeilings.Mode
+			panel.select_ceiling_mode(ceiling_mode)
+			forge(false)
 		KEY_SPACE:
 			if animating:
 				_finish_anim()

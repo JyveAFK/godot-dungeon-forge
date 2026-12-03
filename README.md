@@ -31,6 +31,7 @@ grid, rooms, props and name in both versions. `tests/parity_test.gd` checks this
 | Orbit | right-drag or shift + left-drag |
 | Random seed and forge | `R` or **Roll** |
 | Cycle theme | `T` |
+| Cycle ceilings | `C` |
 | Graph overlay | `G` |
 | Difficulty heatmap | `H` |
 | Post FX | `P` |
@@ -38,7 +39,44 @@ grid, rooms, props and name in both versions. `tests/parity_test.gd` checks this
 
 The panel at the top left has the same controls as the original: seed, theme (AUTO, Ancient,
 Molten, Frost, Grim, Verdant), object layers, rooms (12 to 80), loopiness, decor density, and the
-overlay, heatmap, animation and post-FX toggles. It also shows live stats.
+overlay, heatmap, animation and post-FX toggles. It also shows live stats. Below the sliders are the
+ceiling mode and ceiling height controls (see Ceilings).
+
+## Ceilings
+
+![Raised walls, solid roofs, and a cutaway barrel vault from inside the boss room](docs/ceilings.jpg)
+
+Ceilings are off by default. Pick a mode in the panel, press `C` to cycle, or set **Ceiling Mode**
+and **Ceiling Height Scale** in the **Ceilings** group on the **Main** node:
+
+- **Off**: the original walls, about 2 units tall.
+- **Raised walls**: each wall rises to the ceiling height planned for the rooms and corridors next
+  to it, but nothing covers the rooms.
+- **Cutaway ceilings**: raised walls plus ceilings that face down. You see them from inside, but they
+  are invisible from the overhead camera and cast no shadow, so the top-down view still works.
+- **Solid roofs**: raised walls plus closed roofs with an outer shell that casts shadows. From above
+  you see the domes and vaults; inside, only torches and the faint ceiling bounce light the rooms.
+
+Heights come from the same room data the generator uses (`scripts/dungeon_ceilings.gd`):
+
+| Room | Height | Shape |
+| --- | --- | --- |
+| Corridors | oppressive (2.1 to 2.6) | flat |
+| Treasure | oppressive or low | vault or flat |
+| Crypts (rooms with graves) | low or medium | barrel vault |
+| Small / medium / large combat | oppressive to medium / low to high / medium to cathedral, higher for hard rooms | round rooms domed; octagons mostly domed; rectangles flat, vaulted or domed |
+| Entrance | medium or high | flat or vault |
+| Elite | medium to cathedral | by shape |
+| Shrine | high or cathedral | dome |
+| Lake halls | at least high | dome |
+| Boss | cathedral (8.5 to 11.5) | dome or vault |
+
+**Ceiling height** (50 to 200%) squashes or stretches every height above the 2.1 minimum. The
+ceiling plan draws from its own seeded stream, so a seed always gives the same ceilings, and
+turning ceilings on doesn't change the layout, props or parity with the JavaScript original.
+Tall walls are stacked from blocks about 2 units high, so a custom `wall` part keeps its
+proportions. The ceiling mesh is generated (stone mapped in world space, tinted with the theme's wall
+colour) and isn't a custom part slot yet.
 
 ## Theme overrides
 
@@ -108,6 +146,7 @@ scripts/
   themes.gd             theme data, AUTO theme hash, colour helpers
   dungeon_generator.gd  the pipeline: scatter -> separate -> Delaunay -> MST + loops
                         -> semantics -> carve -> BFS validation -> decorate
+  dungeon_ceilings.gd   ceiling plan: height class and flat/vault/dome per room, corridors
   geo_kit.gd            procedural meshes (chamfered blocks, spires, chests, braziers...)
   tex_kit.gd            procedural textures (stone, cracks, rune circle, portal swirl, glow)
   dungeon_theme_parts.gd  per-theme custom part slots (Mesh or PackedScene)
@@ -115,7 +154,7 @@ scripts/
   dungeon_view.gd       MultiMesh scene building, liquids, particles, lights, overlay, build reveal
   ui_panel.gd           control and telemetry panel
   main.gd               camera rig, input, wiring (uses the nodes in main.tscn)
-shaders/                liquid, particles (GL points), glow, additive decals, post pass
+shaders/                liquid, particles (GL points), glow, additive decals, ceiling, post pass
 tests/                  parity test and its fixtures (generated from the JS original)
 ```
 
@@ -124,7 +163,7 @@ tests/                  parity test and its fixtures (generated from the JS orig
 ```bash
 godot --headless --import                          # first run only: builds the class cache
 godot --headless -s res://tests/parity_test.gd     # generator vs the JavaScript original
-godot --headless -s res://tests/smoke_test.gd      # every theme, toggle and hotkey, theme overrides, custom parts
+godot --headless -s res://tests/smoke_test.gd      # every theme, toggle and hotkey, theme overrides, custom parts, ceilings
 ```
 
 The parity test runs 76 cases: 9 seeds × 4 room/loop/decor settings, plus every theme on two seeds.
