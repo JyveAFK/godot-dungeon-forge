@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_0xm2m"]
 [ext_resource type="Shader" path="res://shaders/post.gdshader" id="2_h2yge"]
+[ext_resource type="Script" path="res://scripts/blender_cam.gd" id="3_bcam"]
 
 [sub_resource type="Environment" id="Environment_1bvp3"]
 background_mode = 1
@@ -36,8 +37,10 @@ directional_shadow_max_distance = 400.0
 
 [node name="Camera" type="Camera3D" parent="." unique_id=1670849060]
 transform = Transform3D(0.7071068, -0.42228097, 0.56716734, 0, 0.80209583, 0.59719545, -0.7071068, -0.42228097, 0.56716734, 124.77682, 131.383, 124.77682)
+script = ExtResource("3_bcam")
 projection = 1
 current = true
+fov = 40.0
 size = 110.0
 near = 1.0
 far = 800.0

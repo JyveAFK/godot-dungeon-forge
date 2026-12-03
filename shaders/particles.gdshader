@@ -5,7 +5,6 @@ render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabl
 
 uniform float u_time = 0.0;
 uniform float u_ramp = 1.0;
-uniform float u_zoom = 2.0; // device pixels per world unit
 uniform float u_kind = 0.0;
 uniform vec3 u_color : source_color = vec3(1.0);
 
@@ -53,7 +52,10 @@ void vertex() {
 	}
 	v_a *= u_ramp;
 	VERTEX = p;
-	POINT_SIZE = max(w * u_zoom, 1.2);
+	// w is a world-space width: convert to pixels at this depth, which works
+	// for both orthographic (clip.w = 1) and perspective cameras
+	vec4 clip = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(p, 1.0));
+	POINT_SIZE = max(w * VIEWPORT_SIZE.y * 0.5 * PROJECTION_MATRIX[1][1] / clip.w, 1.2);
 }
 
 void fragment() {
